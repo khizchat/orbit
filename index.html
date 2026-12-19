@@ -1075,6 +1075,7 @@ i.v4a{display:block;width:100%;height:100%;border-radius:9999px;background-color
       activeContactId: 'zayn',
       translateLens: false,
       screenshotShield: false,
+      shieldByContact: {},
       burnMode: false,
       readReceipts: true,
       homeVoicePlaying: false,
@@ -1470,7 +1471,8 @@ i.v4a{display:block;width:100%;height:100%;border-radius:9999px;background-color
         wrap.className = `msg-row flex flex-col ${isMe ? 'items-end' : 'items-start'} ${prevSender === msg.sender ? 'mt-0.5' : 'mt-2.5'}`;
         wrap.dataset.mid = msg.id;
         wrap.id = `msg-${msg.id}`;
-        const blurClass = state.screenshotShield ? 'shield-blur' : '';
+        const shieldOn = !!(state.shieldByContact && state.shieldByContact[state.activeContactId]);
+        const blurClass = shieldOn && !isMe ? 'shield-blur' : '';
 
         const reactionsHtml = (msg.reactions && msg.reactions.length)
           ? `<div class="flex gap-1 -mt-1.5 z-10 px-1.5">${msg.reactions.map(r => `<span class="text-[11px] glass-strong rounded-full px-1.5 py-0.5 border border-white/15">${r}</span>`).join('')}</div>`
@@ -1671,9 +1673,16 @@ i.v4a{display:block;width:100%;height:100%;border-radius:9999px;background-color
       renderChatMessages();
     }
     function toggleScreenshotShield() {
-      state.screenshotShield = !state.screenshotShield;
-      document.getElementById('toggle-shield-btn').classList.toggle('border-amber-400/60', state.screenshotShield);
-      document.getElementById('shield-banner').classList.toggle('hidden', !state.screenshotShield);
+      const id = state.activeContactId;
+      if (!id) return;
+      state.shieldByContact = state.shieldByContact || {};
+      state.shieldByContact[id] = !state.shieldByContact[id];
+      try { localStorage.setItem('orbit_shield_' + me, JSON.stringify(state.shieldByContact)); } catch(e) {}
+      const on = !!state.shieldByContact[id];
+      document.getElementById('toggle-shield-btn').classList.toggle('border-amber-400/60', on);
+      document.getElementById('toggle-shield-btn').classList.toggle('text-amber-200', on);
+      document.getElementById('shield-banner').classList.toggle('hidden', !on);
+      showToast(on ? 'Shield Blur ON for this chat' : 'Shield Blur OFF for this chat');
       renderChatMessages();
     }
     function toggleShieldMenu() { toggleScreenshotShield(); }
@@ -3774,12 +3783,15 @@ async function authSubmit(){
   if(b64(d.slice(32))!==o.a)return er.textContent=bad;
   const pj=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(o.iv)},await aesKey(d.slice(0,32)),ub(o.ct))));
   priv=await crypto.subtle.importKey('jwk',pj,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
-  me=uid;await prof(me,true);P[me].seen=Date.now();db.doc('profiles/'+me).update({seen:P[me].seen});
+  me=uid;
+  try { sessionStorage.setItem('orbit_resume_uid',uid); sessionStorage.setItem('orbit_resume_priv',JSON.stringify(pj)); } catch(e) {}
+  await prof(me,true);P[me].seen=Date.now();db.doc('profiles/'+me).update({seen:P[me].seen});
   $$('auth-pass').value='';enterApp();
  }catch(e){er.textContent='Something went wrong. Check your connection and try again.'}
  finally{btn.disabled=false}
 }
 function enterApp(){
+ try { state.shieldByContact=JSON.parse(localStorage.getItem('orbit_shield_'+me)||'{}')||{}; } catch(e) { state.shieldByContact={}; }
  $$('auth-screen').classList.add('hidden');const p=P[me];
  $$('orbit-user-initials').textContent=ini(p.name)||'YOU';$$('profile-avatar-text').textContent=(ini(p.name)||'Y')[0];
  $$('profile-name-input').value=p.name;$$('profile-about-input').value=p.about||'';
@@ -3788,7 +3800,7 @@ function enterApp(){
  try{readAt=JSON.parse(localStorage.getItem('orbit_read_'+me)||'{}')}catch(e){readAt={}}
  buildExtras();watchInbox();switchScreen('chats');resetIdle();
 }
-function logout(){try{orbitFB.signOut()}catch(e){}
+function logout(){try{sessionStorage.removeItem('orbit_resume_uid');sessionStorage.removeItem('orbit_resume_priv')}catch(e){} try{orbitFB.signOut()}catch(e){}
  unI&&unI();unM&&unM();unI=unM=null;me=priv=curCid=people=null;keys={};P={};cmap={};mobj={};inbox=[];state.contacts=[];state.messages={};state.activeContactId=null;
  const x=$$('live-extras');x&&x.remove();$$('auth-screen').classList.remove('hidden');$$('app-shell').classList.remove('bz');
  closeSheet();$$('new-chat-modal').classList.add('hidden');switchScreen('chats');renderChatsList();renderOrbits();
@@ -3823,6 +3835,10 @@ function saveRead(){try{localStorage.setItem('orbit_read_'+me,JSON.stringify(rea
 async function openContactChat(id){
  const p=await prof(id,true),c=contactFor(id);
  state.activeContactId=id;c.unread=0;readAt[id]=Date.now();saveRead();
+ state.shieldByContact=state.shieldByContact||{};
+ const shieldOn=!!state.shieldByContact[id],shieldBtn=$$('toggle-shield-btn');
+ if(shieldBtn){shieldBtn.classList.toggle('border-amber-400/60',shieldOn);shieldBtn.classList.toggle('text-amber-200',shieldOn)}
+ $$('shield-banner').classList.toggle('hidden',!shieldOn);
  $$('chat-name').textContent=p.name;$$('chat-avatar').textContent=ini(p.name);
  $$('chat-avatar-wrap').className='relative w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr '+c.color+' shrink-0';
  $$('chat-status-line').textContent=c.lastSeen+(p.disc&&p.city?' • '+p.city:'');
@@ -3980,6 +3996,18 @@ document.addEventListener('DOMContentLoaded',()=>{
  try{const c=await Promise.resolve(window.orbitFB&&orbitFB.db);
   if(!c){$$('auth-sub').textContent='Couldn’t load Firebase. Reload and try again.';return}
   db=c;$$('auth-sub').textContent='Private. Encrypted. Find people in your city.';$$('auth-form').classList.remove('hidden');
+  // Restore the unlocked session after refresh. Explicit logout clears this session-only cache.
+  try {
+    const uid=sessionStorage.getItem('orbit_resume_uid'),raw=sessionStorage.getItem('orbit_resume_priv');
+    if(uid&&raw){
+      const pj=JSON.parse(raw),vault=await db.doc('vault/'+uid).get();
+      if(vault.exists){
+        priv=await crypto.subtle.importKey('jwk',pj,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
+        me=uid;await prof(me,true);P[me].seen=Date.now();
+        await db.doc('profiles/'+me).update({seen:P[me].seen});enterApp();
+      }else{sessionStorage.removeItem('orbit_resume_uid');sessionStorage.removeItem('orbit_resume_priv')}
+    }
+  } catch(e) { try{sessionStorage.removeItem('orbit_resume_uid');sessionStorage.removeItem('orbit_resume_priv')}catch(_){} }
  }catch(e){$$('auth-sub').textContent='Couldn’t connect. Reload and try again.'}
 })();
 </script>

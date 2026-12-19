@@ -4165,7 +4165,7 @@ renderChatMessages=function(){
   const skin=mine?'bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 text-white shadow-[0_4px_14px_rgba(20,184,166,0.22)]':'bg-white/[0.08] border border-white/10 text-slate-100 backdrop-blur-sm';
   const tail=first?(mine?'rounded-tr-[5px]':'rounded-tl-[5px]'):'';
   const ticks=mine?(state.readReceipts&&m.read?'<span class="ms text-[13px] text-cyan-200">done_all</span>':'<span class="ms text-[13px] opacity-80">done</span>'):'';
-  const meta=`<span class="inline-flex items-center gap-0.5 text-[10px] opacity-80 whitespace-nowrap">${m.starred?'<span class="ms text-[11px] text-amber-300">star</span>':''}${m.time}${m.burn?`<span class="text-orange-200 ml-0.5">🔥${m.burnLeft}s</span>`:''}${ticks}</span>`;
+  const meta=`<span class="inline-flex items-center gap-0.5 text-[10px] opacity-80 whitespace-nowrap">${m.starred?'<span class="ms text-[11px] text-amber-300">star</span>':''}${m.time}${m.burn?`<span class="text-orange-200 ml-1 inline-flex items-center"><span class="ms text-[13px]">local_fire_department</span>${m.burnLeft}s</span>`:''}${ticks}</span>`;
   const rx=(m.reactions&&m.reactions.length)?`<div class="flex gap-1 -mt-2 z-10 px-2">${m.reactions.map(r=>`<span class="text-[12px] bg-orbit-surface rounded-full px-1.5 py-0.5 border border-white/15 shadow">${r}</span>`).join('')}</div>`:'';
   const more=`<button onclick="event.stopPropagation();openReactionPicker(${m.id})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/45 text-white flex items-center justify-center"><span class="ms text-[16px]">more_horiz</span></button>`;
   const q=m.replyTo?`<div class="mb-1 px-2 py-1 rounded-lg ${mine?'bg-black/20':'bg-white/5'} border-l-[3px] border-cyan-300 text-[11px] opacity-90 line-clamp-2">${m.replyTo}</div>`:'';
@@ -4184,7 +4184,7 @@ renderChatMessages=function(){
   }else if(m.type==='capsule'){
    body=`<div onclick="showToast('Locked capsule 🔒')" class="cursor-pointer max-w-[84%] rounded-[18px] p-3 bg-gradient-to-br from-amber-500/20 to-pink-600/20 border border-amber-400/40"><div class="text-xs font-bold text-amber-300 flex items-center gap-1"><span class="ms text-[16px]">lock_clock</span>Locked Capsule</div><p class="text-[11px] text-amber-100 mt-1">${m.trigger}</p><div class="text-[10px] text-slate-400 text-right mt-1">${m.time}</div></div>`;
   }else{
-   body=`<div onclick="openReactionPicker(${m.id})" onpointerdown="this.classList.add('revealed')" onpointerup="this.classList.remove('revealed')" onpointerleave="this.classList.remove('revealed')" class="cursor-pointer max-w-[80%] rounded-[18px] ${tail} px-3 pt-1.5 pb-1 text-[14px] leading-snug ${skin} ${blur}">${fw}${q}<p class="whitespace-pre-wrap break-words">${m.text}</p><div class="flex justify-end -mt-0.5">${meta}</div></div>`;
+   body=`<div onclick="openReactionPicker(${m.id})" onpointerdown="this.classList.add('revealed')" onpointerup="this.classList.remove('revealed')" onpointerleave="this.classList.remove('revealed')" class="cursor-pointer max-w-[80%] rounded-[18px] ${tail} px-3 pt-1.5 pb-1 text-[14px] leading-snug ${skin} ${blur}">${fw}${q}<div class="flex items-end justify-between gap-2.5"><p class="whitespace-pre-wrap break-words min-w-0">${m.text}</p><span class="shrink-0 pb-px">${meta}</span></div></div>`;
   }
   wrap.innerHTML=body+rx;box.appendChild(wrap);
  });
@@ -4783,6 +4783,48 @@ html,body{background:radial-gradient(circle at 18% 10%,#0b2624 0%,#030909 52%,#0
 .glass-strong{background:rgba(3,8,8,.92)}
 .bg-orbit-bg{background-color:#020606}
 input::placeholder,textarea::placeholder{color:#5f7c77}
+</style>
+<style id="orbit-chatui">
+/* ===== chat UI: Material Symbols Outlined everywhere, aligned layout ===== */
+.ms{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-size:22px;width:1em;height:1em;text-align:center;overflow:hidden;flex:none;vertical-align:middle}
+.ms.text-xs{font-size:20px!important}.ms.text-sm{font-size:20px!important}
+span.ms[class*="text-["]{width:1em}
+/* header */
+#screen-chat>div:first-child{padding-left:10px;padding-right:10px;padding-bottom:10px;min-height:60px;align-items:center}
+#screen-chat>div:first-child>div:first-child{gap:10px;flex:1;min-width:0}
+#screen-chat>div:first-child button{width:40px!important;height:40px!important;flex:none}
+#screen-chat>div:first-child>div:last-child{gap:6px;flex:none}
+#screen-chat>div:first-child>div:last-child button{color:#5eead4!important}
+#screen-chat #chat-avatar-wrap{width:42px;height:42px}
+#screen-chat #chat-name{font-size:15.5px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center}
+#screen-chat #chat-status-line{font-size:11.5px;margin-top:2px;line-height:1.2;color:#5eead4}
+/* quick-toggle strip */
+#screen-chat>div:nth-child(2){padding:8px 12px;gap:8px}
+#screen-chat>div:nth-child(2) button{height:32px;padding:0 12px;font-size:12px;font-weight:600;gap:6px;border-radius:999px;flex:none}
+#screen-chat>div:nth-child(2) button .ms{font-size:17px}
+#screen-chat>div:nth-child(2) button:not([onclick*="triggerHeartbeat"]) .ms{color:#5eead4!important}
+/* feed */
+#chat-messages{padding:14px 12px 10px}
+#chat-messages .msg-row>div:not(.flex){font-size:15px;line-height:1.38}
+#chat-messages .msg-row{max-width:100%}
+#chat-messages .msg-row>div[class*="rounded-[18px]"]{border-radius:20px}
+#chat-messages .msg-row .ms{vertical-align:middle}
+/* reply / recording bars */
+#reply-bar{margin:0 12px 6px;padding:10px 12px}
+#reply-bar button{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:999px}
+#recording-banner{margin:0 12px 8px}
+/* composer */
+#screen-chat>div:last-child{padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 8px)}
+#screen-chat>div:last-child>.flex{align-items:center;gap:8px}
+#screen-chat>div:last-child>.flex>div{min-height:48px;border-radius:26px;padding:0 4px;gap:2px}
+#screen-chat>div:last-child>.flex>div button{width:42px;height:42px}
+#screen-chat>div:last-child>.flex>div button .ms{font-size:23px}
+#screen-chat>div:last-child>.flex>div button:last-child{color:#5eead4!important}
+#chat-input{font-size:16px!important;padding:12px 4px!important;line-height:1.3}
+#send-mic-btn{width:48px!important;height:48px!important;flex:none}
+#send-mic-btn .ms{font-size:24px!important}
+/* reaction picker actions */
+#reaction-picker .ms{font-size:22px!important}
 </style>
 </body>
 </html>

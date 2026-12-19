@@ -4614,28 +4614,61 @@ function badges(){
  const sl=$$('chat-status-line'),nm=sl&&sl.previousElementSibling,u=state.activeContactId;
  if(nm){const o=nm.querySelector('.vb'),v=u&&isVer(u);if(v&&!o)nm.insertAdjacentHTML('beforeend',VB(15));else if(!v&&o)o.remove()}
 }
-function watchV(){if(VW||!db)return;VW=1;db.doc('meta/verified').onSnapshot(s=>{V=s.exists?(s.data().ids||{}):{};badges();renderChatsList();if($$('adm')&&!$$('adm').classList.contains('hidden'))admDraw()},()=>{})}
+function watchV(){if(VW||!db)return;VW=1;db.doc('meta/bans').onSnapshot(x=>{B=x.exists?(x.data().ids||{}):{};if(me&&me!==OWNER&&B[me]){showToast('Your account is suspended');setTimeout(()=>{try{logout()}catch(e){}},1400)}},()=>{});db.doc('meta/announce').onSnapshot(x=>{const d=x.exists&&x.data();if(d&&d.t&&lsGet('orbit_ann','')!==String(d.id)){lsSet('orbit_ann',String(d.id));if(d.id>T0-864e5)banner({id:null,name:'📢 ORBIT',initials:'📢'},d.t)}},()=>{});db.doc('meta/verified').onSnapshot(s=>{V=s.exists?(s.data().ids||{}):{};badges();renderChatsList();if($$('adm')&&!$$('adm').classList.contains('hidden'))admDraw()},()=>{})}
 const _rcl=renderChatsList;renderChatsList=function(){const sv=[];state.contacts.forEach(c=>{if(isVer(c.id)){sv.push([c,c.name]);c.name+=VB(14)}});try{_rcl()}finally{sv.forEach(([c,n])=>{c.name=n})}};
 /* ---- owner admin panel ---- */
-async function vSet(u,on){
- u=(u||'').trim().toLowerCase().replace(/^@/,'');if(me!==OWNER)return showToast('Owner only');if(!u)return showToast('Enter a User ID');
- if(u===OWNER)return showToast('Owner is always verified');
+let B={},ADM={f:'all',q:'',users:[],ok:0};
+const idc=x=>String(x).replace(/[^a-z0-9_.-]/gi,'');
+async function metaSet(doc,u,on){const r=await db.doc('meta/'+doc).get(),ids=r.exists?Object.assign({},r.data().ids||{}):{};ids[u]=on;await db.doc('meta/'+doc).set({ids});return ids}
+async function vSet(u,on,kind){
+ kind=kind||'verified';u=(u||'').trim().toLowerCase().replace(/^@/,'');
+ if(me!==OWNER)return showToast('Owner only');if(!u)return showToast('Enter a User ID');if(u===OWNER)return showToast('Owner cannot be changed');
  try{if(on){const x=await db.doc('profiles/'+u).get();if(!x.exists)return showToast('No user with ID “'+u+'”')}
-  const r=await db.doc('meta/verified').get(),ids=r.exists?Object.assign({},r.data().ids||{}):{};ids[u]=on;await db.doc('meta/verified').set({ids});
-  V=ids;badges();renderChatsList();admDraw();showToast(on?'Badge given to @'+u:'Badge removed from @'+u)}catch(e){showToast('Could not save · check Firestore rules')}
+  const ids=await metaSet(kind==='ban'?'bans':'verified',u,on);if(kind==='ban')B=ids;else V=ids;
+  badges();renderChatsList();closeSheet();admDraw();showToast(kind==='ban'?(on?'@'+u+' suspended':'@'+u+' restored'):(on?'Badge given to @'+u:'Badge removed from @'+u))}
+ catch(e){showToast('Could not save · check Firestore rules')}
 }
 window.vSet=vSet;
-async function admDraw(){
- let o=$$('adm');if(!o){o=document.createElement('div');o.id='adm';o.className='hidden absolute inset-0 z-[93] bg-orbit-bg flex flex-col';$$('app-shell').appendChild(o)}
- const ids=Object.keys(V).filter(k=>V[k]);await Promise.all(ids.map(k=>prof(k).catch(()=>{})));
- o.innerHTML=`<div class="safe-top px-4 pb-3 flex items-center gap-3 border-b border-white/10 glass-strong"><button onclick="$$('adm').classList.add('hidden')" class="w-9 h-9 rounded-full glass flex items-center justify-center"><span class="ms">arrow_back</span></button><div><p class="text-sm font-bold text-white flex items-center">Admin Panel ${VB(15)}</p><p class="text-[11px] text-cyan-300">Owner: @${OWNER}</p></div></div>
- <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4"><div class="glass rounded-2xl p-4"><p class="text-xs font-bold text-white mb-1">Give verified badge</p><p class="text-[11px] text-slate-400 mb-3">Only people you approve here get the blue badge.</p><div class="flex gap-2"><input id="adm-in" placeholder="User ID, e.g. ali123" autocapitalize="off" class="flex-1 min-w-0 bg-orbit-surface border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none"><button onclick="vSet($$('adm-in').value,true)" class="px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 text-white text-xs font-bold">Verify</button></div></div>
- <div class="glass rounded-2xl p-2"><p class="text-[11px] font-bold text-slate-400 px-2 py-2 tracking-wide">VERIFIED (${ids.length+1})</p>
- <div class="flex items-center gap-3 px-2 py-2.5"><div class="flex-1"><p class="text-sm font-semibold text-white flex items-center">@${OWNER}${VB(15)}</p><p class="text-[11px] text-slate-400">Owner · always verified</p></div></div>
- ${ids.map(k=>`<div class="flex items-center gap-3 px-2 py-2.5 border-t border-white/5"><div class="flex-1 min-w-0"><p class="text-sm font-semibold text-white flex items-center truncate">${esc(P[k]&&P[k].rn||P[k]&&P[k].name||k)}${VB(15)}</p><p class="text-[11px] text-slate-400">@${esc(k)}</p></div><button data-u="${esc(k)}" onclick="vSet(this.dataset.u,false)" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-[11px] font-bold">Remove</button></div>`).join('')}
- ${ids.length?'':'<p class="text-center text-[11px] text-slate-500 py-4">No one else is verified yet.</p>'}</div></div>`;
+async function admLoad(){try{const s=await db.collection('profiles').limit(500).get();ADM.users=s.docs.map(d=>Object.assign({id:d.id},d.data()));ADM.ok=1}catch(e){ADM.ok=-1}admDraw()}
+const ago=t=>{if(!t)return 'never';const d=Date.now()-t;return d<12e4?'online':d<36e5?Math.floor(d/6e4)+'m ago':d<864e5?Math.floor(d/36e5)+'h ago':Math.floor(d/864e5)+'d ago'};
+function admUser(u){
+ const x=ADM.users.find(y=>y.id===u)||{id:u},v=isVer(u),bn=!!B[u],id=idc(u);
+ sheet(`<div class="flex items-center gap-3"><div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 to-violet-500 flex items-center justify-center font-extrabold text-white">${esc((ini(x.rn||x.name||u)||u[0]||'?').slice(0,2))}</div><div class="min-w-0"><p class="text-sm font-bold text-white flex items-center truncate">${esc(x.rn||x.name||u)}${v?VB(15):''}</p><p class="text-[11px] text-slate-400">@${esc(u)} · ${esc(x.city||'No city')} · ${ago(x.seen)}</p></div></div>
+ <div class="flex gap-1.5 flex-wrap my-3">${v?'<span class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-bold">VERIFIED</span>':''}${bn?'<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold">SUSPENDED</span>':''}${x.disc?'<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">DISCOVERABLE</span>':''}${x.hs?'<span class="px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 text-[10px] font-bold">GHOST</span>':''}${x.ao?'<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">ALIAS</span>':''}</div>`
+ +(u===OWNER?'<p class="text-[11px] text-slate-400">This is the owner account. It is always verified and cannot be suspended.</p>':sbtn(`vSet('${id}',${!v},'verified')`,v?'remove_moderator':'verified',v?'Remove verified badge':'Give verified badge','bg-sky-600 text-white')+sbtn(`vSet('${id}',${!bn},'ban')`,bn?'lock_open':'block',bn?'Restore account':'Suspend account',bn?'bg-emerald-600 text-white':'bg-rose-600 text-white'))+sbtn('closeSheet()','close','Close'));
 }
-window.admOpen=async()=>{if(me!==OWNER)return;await admDraw();$$('adm').classList.remove('hidden')};
+window.admUser=admUser;
+window.admF=f=>{ADM.f=f;admDraw()};
+window.admQ=q=>{ADM.q=q.trim().toLowerCase();admList()};
+function admList(){
+ const now=Date.now(),us=ADM.users.filter(u=>{
+  if(ADM.f==='verified'&&!isVer(u.id))return false;if(ADM.f==='banned'&&!B[u.id])return false;if(ADM.f==='online'&&!(u.seen&&now-u.seen<12e4))return false;
+  const q=ADM.q;return!q||u.id.includes(q)||String(u.rn||u.name||'').toLowerCase().includes(q)||String(u.city||'').toLowerCase().includes(q)}).sort((a,b)=>(b.seen||0)-(a.seen||0));
+ const el=$$('adm-list');if(!el)return;
+ el.innerHTML=us.length?us.map(u=>`<button data-u="${esc(u.id)}" onclick="admUser(this.dataset.u)" class="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-2xl hover:bg-white/5 active:bg-white/10 text-left"><div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500/30 to-violet-500/30 border border-white/10 flex items-center justify-center font-bold text-white text-sm shrink-0">${esc((ini(u.rn||u.name||u.id)||u.id[0]).slice(0,2))}${u.seen&&now-u.seen<12e4?'<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-orbit-bg"></span>':''}</div><div class="flex-1 min-w-0"><p class="text-[13.5px] font-semibold text-white flex items-center truncate">${esc(u.rn||u.name||u.id)}${isVer(u.id)?VB(14):''}${B[u.id]?'<span class="ml-1.5 px-1.5 rounded bg-rose-500/20 text-rose-300 text-[9px] font-bold">SUSPENDED</span>':''}</p><p class="text-[11px] text-slate-400 truncate">@${esc(u.id)}${u.city?' · '+esc(u.city):''} · ${ago(u.seen)}</p></div><span class="ms text-slate-500 text-[18px]">chevron_right</span></button>`).join(''):'<p class="text-center text-xs text-slate-500 py-8">No users match.</p>';
+}
+function admDraw(){
+ let o=$$('adm');if(!o){o=document.createElement('div');o.id='adm';o.className='hidden absolute inset-0 z-[93] bg-orbit-bg flex flex-col';$$('app-shell').appendChild(o)}
+ const now=Date.now(),us=ADM.users,on=us.filter(u=>u.seen&&now-u.seen<12e4).length,d1=us.filter(u=>u.seen&&now-u.seen<864e5).length,vc=Object.keys(V).filter(k=>V[k]).length+1,bc=Object.keys(B).filter(k=>B[k]).length;
+ const st=(ic,n,l,c)=>`<div class="glass rounded-2xl p-3.5"><div class="flex items-center justify-between"><span class="ms text-[20px] ${c}">${ic}</span><span class="text-xl font-extrabold text-white tnum">${n}</span></div><p class="text-[11px] text-slate-400 mt-1.5">${l}</p></div>`;
+ const chip=(f,l)=>`<button onclick="admF('${f}')" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap ${ADM.f===f?'bg-gradient-to-r from-cyan-400 to-violet-500 text-white':'glass text-slate-300'}">${l}</button>`;
+ const keep=$$('adm-in')?$$('adm-in').value:'',kq=$$('adm-q')?$$('adm-q').value:ADM.q,ka=$$('adm-ann')?$$('adm-ann').value:'';
+ o.innerHTML=`<div class="safe-top px-4 pb-3 flex items-center gap-3 border-b border-white/10 glass-strong"><button onclick="$$('adm').classList.add('hidden')" class="w-9 h-9 rounded-full glass flex items-center justify-center"><span class="ms">arrow_back</span></button><div class="flex-1"><p class="text-[15px] font-extrabold text-white flex items-center">Admin Panel ${VB(16)}</p><p class="text-[11px] text-cyan-300">Signed in as owner · @${OWNER}</p></div><button onclick="admLoad()" class="w-9 h-9 rounded-full glass flex items-center justify-center"><span class="ms text-[19px]">refresh</span></button></div>
+ <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4">
+ ${ADM.ok===-1?'<div class="rounded-2xl bg-rose-500/15 border border-rose-400/30 p-3 text-[11px] text-rose-200">Could not load users. Check that your Firestore rules are published.</div>':''}
+ <div class="grid grid-cols-2 gap-3">${st('groups',us.length||'–','Total users','text-cyan-300')}${st('bolt',ADM.ok?on:'–','Online now','text-emerald-300')}${st('schedule',ADM.ok?d1:'–','Active in 24h','text-violet-300')}${st('verified',vc,'Verified',' text-sky-300')}</div>
+ ${bc?`<div class="rounded-2xl bg-rose-500/10 border border-rose-400/20 px-3.5 py-2.5 text-[11px] text-rose-200 flex items-center gap-2"><span class="ms text-[16px]">block</span>${bc} suspended account${bc>1?'s':''}</div>`:''}
+ <div class="glass rounded-2xl p-4"><p class="text-xs font-bold text-white">Quick verify</p><p class="text-[11px] text-slate-400 mb-3">Give the blue badge to any User ID.</p><div class="flex gap-2"><input id="adm-in" value="${esc(keep)}" placeholder="User ID, e.g. ali123" autocapitalize="off" class="flex-1 min-w-0 bg-orbit-surface border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none"><button onclick="vSet($$('adm-in').value,true)" class="px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 text-white text-xs font-bold">Verify</button></div></div>
+ <div class="glass rounded-2xl p-4"><p class="text-xs font-bold text-white flex items-center gap-1.5"><span class="ms text-[16px] text-amber-300">campaign</span>Announcement</p><p class="text-[11px] text-slate-400 mb-3">Shown once to every user as a banner.</p><textarea id="adm-ann" rows="2" maxlength="160" placeholder="Write a short message…" class="w-full bg-orbit-surface border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none resize-none">${esc(ka)}</textarea><button onclick="admAnn()" class="mt-2 w-full py-2.5 rounded-xl bg-amber-500/90 text-orbit-bg text-xs font-extrabold">Send to everyone</button></div>
+ <div><div class="flex items-center justify-between mb-2"><p class="text-xs font-bold text-white">Users</p><p class="text-[11px] text-slate-500">${us.length} loaded</p></div>
+ <input id="adm-q" value="${esc(kq)}" oninput="admQ(this.value)" placeholder="Search name, ID or city" class="w-full bg-orbit-surface border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none mb-2.5">
+ <div class="flex gap-2 overflow-x-auto no-scrollbar mb-2">${chip('all','All')}${chip('online','Online')}${chip('verified','Verified')}${chip('banned','Suspended')}</div>
+ <div id="adm-list" class="glass rounded-2xl p-1.5"></div></div></div>`;
+ admList();
+}
+window.admAnn=async()=>{const t=$$('adm-ann').value.trim();if(!t)return showToast('Write a message first');try{await db.doc('meta/announce').set({t,id:Date.now(),by:OWNER});$$('adm-ann').value='';showToast('Announcement sent')}catch(e){showToast('Could not send · check Firestore rules')}};
+window.admLoad=admLoad;
+window.admOpen=()=>{if(me!==OWNER)return;admDraw();$$('adm').classList.remove('hidden');admLoad()};
 
 /* ---- notifications ---- */
 const NP={on:lsGet('orbit_notif','1')==='1',pv:lsGet('orbit_nprev','1')==='1',sn:lsGet('orbit_nsnd','1')==='1'};
@@ -4645,7 +4678,7 @@ let NBT=0;
 function banner(c,body){
  let b=$$('nb');if(!b){b=document.createElement('div');b.id='nb';$$('app-shell').appendChild(b)}
  b.innerHTML=`<div class="av">${esc(c.initials||'')}</div><div style="min-width:0"><b>${esc(c.name)}</b><span class="t">${esc(body)}</span></div><i>NOW</i>`;
- b.onclick=()=>{b.classList.remove('on');openContactChat(c.id)};requestAnimationFrame(()=>b.classList.add('on'));
+ b.onclick=()=>{b.classList.remove('on');if(c.id)openContactChat(c.id)};requestAnimationFrame(()=>b.classList.add('on'));
  clearTimeout(NBT);NBT=setTimeout(()=>b.classList.remove('on'),4800);
 }
 async function swShow(t,b,id){try{const r=await navigator.serviceWorker.getRegistration(),o={body:b,icon:ICON,badge:ICON,tag:'orbit-'+id,renotify:true,data:{id},vibrate:[80,40,80]};if(r)r.showNotification(t,o);else new Notification(t,o)}catch(e){}}
@@ -4710,7 +4743,7 @@ syncPrivacyUI=function(){
  r=mkRow(r,'np-sn','volume_up','Notification Sound','Soft chime when a message arrives',NP.sn,i=>{NP.sn=i.checked;lsSet('orbit_nsnd',i.checked?'1':'0');if(i.checked)ding();showToast(i.checked?'Sound ON':'Sound OFF')});
  r=mkRow(r,'np-cv','blur_on','Hide App in App Switcher','Blurs ORBIT when you switch apps or minimise',CV(),i=>{lsSet('orbit_cover',i.checked?'1':'0');showToast(i.checked?'App switcher privacy ON':'App switcher privacy OFF')});
  if(!$$('np-inst')){const x=r.cloneNode(true);x.querySelector('.ms').textContent='install_mobile';const ps=x.querySelectorAll('p');ps[0].textContent='Install ORBIT App';ps[1].textContent='Add to home screen · opens full screen';const lb=x.querySelector('label');lb.outerHTML='<button id="np-inst" onclick="installApp()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 text-white text-[11px] font-bold shrink-0">Install</button>';r.after(x)}
- if(me===OWNER&&!$$('np-adm')){const ins=$$('np-inst').closest('.justify-between'),x=ins.cloneNode(true);x.querySelector('.ms').textContent='admin_panel_settings';const ps=x.querySelectorAll('p');ps[0].textContent='Admin Panel';ps[1].textContent='Approve or remove verified badges';const bt=x.querySelector('button');bt.id='np-adm';bt.textContent='Open';bt.setAttribute('onclick','admOpen()');ins.after(x)}
+ if(me===OWNER&&!$$('np-adm')){const ins=$$('np-inst').closest('.justify-between'),x=ins.cloneNode(true);x.querySelector('.ms').textContent='admin_panel_settings';const ps=x.querySelectorAll('p');ps[0].textContent='Admin Panel';ps[1].textContent='Users, badges, suspensions, announcements';const bt=x.querySelector('button');bt.id='np-adm';bt.textContent='Open';bt.setAttribute('onclick','admOpen()');ins.after(x)}
 };
 const _oc=openContactChat;openContactChat=async function(id){await _oc(id);badges()};
 const _sw=switchScreen;switchScreen=function(n){_sw(n);if(n==='profile'||n==='privacy')badges()};

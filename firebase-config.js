@@ -1,0 +1,10 @@
+// Firebase Console → Project settings → Your apps → Web app → SDK config
+// Yahan apni values paste karein. (Web apiKey secret nahi hoti; security Firestore rules se aati hai.)
+window.FIREBASE_CONFIG = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_PROJECT_ID.appspot.com",
+  messagingSenderId: "PASTE_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};

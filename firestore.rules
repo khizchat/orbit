@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // Password-encrypted private key bundle. Readable by a signed-in client (needed for login),
+    // can be created once, never changed or deleted from the client.
+    match /vault/{uid} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn();
+      allow update, delete: if false;
+    }
+
+    // Public profile (name, city, public key ...)
+    match /profiles/{uid} {
+      allow get, list: if signedIn();
+      allow create: if signedIn();
+      // public key can never be swapped after signup
+      allow update: if signedIn() && request.resource.data.pub == resource.data.pub;
+      allow delete: if false;
+    }
+
+    // One doc per 1:1 chat. Document id must be "userA__userB" matching members.
+    match /chats/{cid} {
+      allow get, list: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.m.size() == 2
+        && (cid == request.resource.data.m[0] + '__' + request.resource.data.m[1]
+            || cid == request.resource.data.m[1] + '__' + request.resource.data.m[0]);
+      allow delete: if false;
+
+      match /msgs/{mid} {
+        allow get, list, create, delete: if signedIn();
+        // only the read flag may change after sending
+        allow update: if signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r']);
+      }
+    }
+  }
+}

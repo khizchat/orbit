@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#060714" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-title" content="ORBIT" />
+
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -191,6 +196,17 @@
     @keyframes svp { from { width: 0 } to { width: 100% } }
     #chat-messages { background: radial-gradient(520px 320px at 0% 0%, rgba(34,211,238,.08), transparent 65%), radial-gradient(520px 360px at 100% 100%, rgba(139,92,246,.10), transparent 65%); }
     .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    @keyframes tdot { 0%,60%,100% { transform: translateY(0); opacity: .45 } 30% { transform: translateY(-4px); opacity: 1 } }
+    .tdot { animation: tdot 1.2s infinite ease-in-out; }
+    @keyframes popin { from { opacity: 0; transform: translateY(8px) scale(.97) } to { opacity: 1; transform: none } }
+    .pop { animation: popin .2s ease-out; }
+    .glass, .glass-strong { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+    #bottom-nav { box-shadow: 0 -12px 30px rgba(0,0,0,.35); }
+    .nav-btn { position: relative; }
+    .nav-btn.text-emerald-400::before { content:''; position:absolute; top:-9px; left:50%; width:24px; height:3px; margin-left:-12px; border-radius:0 0 5px 5px; background:linear-gradient(90deg,#34d399,#22d3ee); box-shadow:0 0 14px rgba(52,211,153,.8); }
+    #toast { border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+    button { transition: transform .12s ease, background-color .15s ease; }
   </style>
 </head>
 <body class="flex items-center justify-center">
@@ -4356,5 +4372,350 @@ async function svReply(e){
 }
 async function svDelete(){const it=SV.items[SV.i];try{await db.doc('statuses/'+it.id).delete();STAT=STAT.filter(x=>x.id!==it.id);showToast('Status deleted');svClose()}catch(e){showToast('Could not delete')}}
 </script>
+<script>
+/* ===== ORBIT POLISH: typing indicator, working privacy controls, refined UI ===== */
+/* ---- typing indicator ---- */
+let TYP={},TYPT=0,TYPD=false,TYPW=0,TYPU=null;
+const typOn=u=>{const x=TYP[u];return !!x&&Date.now()-x.seen<5500&&me&&P[me]&&!P[me].hs&&P[me].ty!==false};
+function typSet(on){
+ if(!me||!db||!P[me])return;const a=state.activeContactId;
+ if(on){if(!a||P[me].hs||P[me].ty===false||Date.now()-TYPT<2500)return;TYPT=Date.now();TYPD=true;db.doc('typing/'+me).set({to:a,t:Date.now()}).catch(()=>{});return}
+ if(TYPD){TYPD=false;TYPT=0;db.doc('typing/'+me).delete().catch(()=>{})}
+}
+function typDots(){return '<span class="inline-flex items-end gap-[3px] ml-1 align-middle"><i class="tdot block w-1 h-1 rounded-full bg-emerald-300"></i><i class="tdot block w-1 h-1 rounded-full bg-emerald-300" style="animation-delay:.15s"></i><i class="tdot block w-1 h-1 rounded-full bg-emerald-300" style="animation-delay:.3s"></i></span>'}
+function updTyping(){
+ const a=state.activeContactId,on=a&&state.currentScreen==='chat'&&typOn(a),line=$$('chat-status-line'),box=$$('chat-messages');
+ if(line){
+  if(on){if(!line.dataset.t){line.dataset.base=line.textContent;line.dataset.t='1'}line.innerHTML='<span class="text-emerald-300 font-semibold">typing</span>'+typDots()}
+  else if(line.dataset.t){line.textContent=line.dataset.base||'';delete line.dataset.t}
+ }
+ let b=$$('typing-b');
+ if(on&&!b&&box){const near=box.scrollHeight-box.scrollTop-box.clientHeight<160;box.insertAdjacentHTML('beforeend','<div id="typing-b" class="msg-row pop flex mt-2"><div class="px-4 py-3 rounded-[18px] rounded-tl-[5px] bg-white/[0.08] border border-white/10 backdrop-blur-sm flex items-center gap-1.5"><i class="tdot block w-2 h-2 rounded-full bg-slate-300"></i><i class="tdot block w-2 h-2 rounded-full bg-slate-300" style="animation-delay:.15s"></i><i class="tdot block w-2 h-2 rounded-full bg-slate-300" style="animation-delay:.3s"></i></div></div>');if(near)box.scrollTop=box.scrollHeight}
+ if(!on&&b)b.remove();
+}
+function watchTyping(){
+ TYPU=db.collection('typing').where('to','==',me).onSnapshot(s=>{
+  const n={};s.docs.forEach(d=>{const t=d.data().t,o=TYP[d.id];n[d.id]=o&&o.t===t?o:{t,seen:Date.now()}});TYP=n;updTyping();renderChatsList();
+ },()=>{});
+ TYPW=setInterval(()=>{if(!me)return;updTyping();if(state.currentScreen==='chats')renderChatsList()},1500);
+}
+(function(){
+ const inp=$$('chat-input');let tm=0;
+ inp.addEventListener('input',()=>{typSet(inp.value.trim().length>0);clearTimeout(tm);tm=setTimeout(()=>typSet(false),4000)});
+ inp.addEventListener('blur',()=>typSet(false));
+ const _sm=sendMessage;sendMessage=function(c){typSet(false);return _sm(c)};
+ const _rc=renderChatMessages;renderChatMessages=function(){_rc.apply(this,arguments);const box=$$('chat-messages');
+  const n=String(peerMsgs().length);if(box.dataset.n&&box.dataset.n!==n&&box.lastElementChild&&box.lastElementChild.classList.contains('msg-row'))box.lastElementChild.classList.add('pop');box.dataset.n=n;updTyping()};
+ const _oc=openContactChat;openContactChat=async function(id){const l=$$('chat-status-line');if(l)delete l.dataset.t;const b=$$('typing-b');if(b)b.remove();await _oc(id);updTyping()};
+ const _sw=switchScreen;switchScreen=function(n){if(state.currentScreen==='chat'&&n!=='chat')typSet(false);_sw(n);if(n==='chats')renderChatsList()};
+})();
+
+/* ---- polished chat list ---- */
+renderChatsList=function(){
+ const box=$$('chats-list');if(!box)return;const q=(($$('chat-search')||{}).value||'').toLowerCase();box.innerHTML='';
+ const list=state.contacts.filter(c=>{
+  if(q&&!c.name.toLowerCase().includes(q)&&!(c.preview||'').toLowerCase().includes(q))return false;
+  if(state.chatFilter==='unread')return c.unread>0;if(state.chatFilter==='favorites')return c.favorite;if(state.chatFilter==='groups')return c.isGroup;if(state.chatFilter==='locked')return c.locked;return true;
+ }).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+ if(!list.length){box.innerHTML='<div class="flex flex-col items-center text-center py-14 px-8 gap-2"><div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-cyan-500/20 to-violet-500/20 border border-white/10 flex items-center justify-center"><span class="ms text-[30px] text-cyan-300">forum</span></div><p class="text-sm font-bold text-white">No chats yet</p><p class="text-xs text-slate-400">Tap the + button to find people in your city and start an encrypted chat.</p></div>';return}
+ list.forEach(c=>{
+  const row=document.createElement('button'),ty=typOn(c.id);row.onclick=()=>openContactChat(c.id);
+  row.className='w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-white/5 active:bg-white/10 active:scale-[0.99] transition text-left';
+  row.innerHTML=`<div class="relative w-[52px] h-[52px] rounded-full p-[2px] bg-gradient-to-tr ${c.color} shrink-0 ${c.unread>0?'shadow-[0_0_14px_rgba(52,211,153,0.35)]':''}"><div class="w-full h-full rounded-full bg-orbit-surface flex items-center justify-center font-bold text-[15px] text-white">${c.initials}</div>${c.online?'<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-[2.5px] border-orbit-bg"></span>':''}</div>
+  <div class="flex-1 min-w-0"><div class="flex items-center justify-between gap-2"><span class="text-[15px] ${c.unread>0?'font-extrabold':'font-semibold'} text-white truncate flex items-center gap-1.5">${c.name}${c.locked?'<span class="ms text-[12px] text-amber-400">lock</span>':''}</span><span class="text-[11px] ${c.unread>0?'text-emerald-400 font-semibold':'text-slate-500'} shrink-0">${c.time}</span></div>
+  <div class="flex items-center justify-between gap-2 mt-0.5"><p class="text-[13px] ${ty?'text-emerald-300 font-medium':c.unread>0?'text-slate-200':'text-slate-400'} truncate flex items-center gap-1">${ty?'typing'+typDots():`${c.lastMine?(state.readReceipts&&c.lastRead?'<span class="ms text-cyan-400 text-[14px]">done_all</span>':'<span class="ms text-slate-500 text-[14px]">done</span>'):''}${c.preview}`}</p>
+  <div class="flex items-center gap-1.5 shrink-0">${c.muted?'<span class="ms text-[12px] text-slate-500">volume_off</span>':''}${c.pinned?'<span class="ms text-[12px] text-cyan-400/80 rotate-45">push_pin</span>':''}${c.unread>0?'<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 text-orbit-bg font-extrabold text-[11px] flex items-center justify-center">'+c.unread+'</span>':''}</div></div></div>`;
+  box.appendChild(row);
+ });
+};
+
+/* ---- privacy: decoy alias ---- */
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function aliasSync(){
+ const p=P[me],on=!!p.ao;$$('alias-toggle').checked=on;$$('alias-status').textContent=on?'Alias active: '+p.name:'Showing real identity';
+ $$('orbit-user-initials').textContent=ini(p.name)||'YOU';$$('profile-name-input').value=on?(p.rn||p.name):p.name;
+}
+function onAliasToggle(){
+ const t=$$('alias-toggle'),p=P[me];
+ if(!t.checked){const real=p.rn||p.name;p.name=real;p.ao=false;db.doc('profiles/'+me).update({name:real,ao:false});aliasSync();showToast('Real identity restored');return}
+ t.checked=false;
+ sheet('<h3 class="text-sm font-bold text-amber-300">Decoy alias</h3><p class="text-[11px] text-slate-300">People will see this name instead of your real one. Your real name stays hidden from your chats and from city search.</p><input id="al-in" maxlength="24" placeholder="Alias name" value="Ghost'+(1000+Math.floor(Math.random()*9000))+'" class="w-full bg-orbit-surface border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">'+sbtn('aliasOn()','theater_comedy','Activate alias','bg-gradient-to-r from-amber-500 to-pink-600 text-white')+sbtn('closeSheet()','close','Cancel'));
+}
+function aliasOn(){
+ const v=$$('al-in').value.trim();if(v.length<2)return showToast('Alias is too short');const p=P[me],real=p.rn||p.name;
+ p.rn=real;p.name=v;p.ao=true;db.doc('profiles/'+me).update({name:v,rn:real,ao:true});closeSheet();aliasSync();showToast('Alias active');
+}
+(function(){const _sp=setPref;setPref=function(k,v){const p=P[me];if(k==='name'&&p.ao){p.rn=v;db.doc('profiles/'+me).update({rn:v});return}_sp(k,v)}})();
+
+/* ---- privacy: defaults, typing, proximity ---- */
+function onDefaultBurnToggle(){state.burnMode=$$('default-burn-toggle').checked;lsSet('orbit_burn_'+me,state.burnMode?'1':'0');$$('burn-toggle-btn').classList.toggle('bg-orange-500/25',state.burnMode);showToast(state.burnMode?'Default Burn 10s ON':'Default Burn OFF')}
+function onGhostToggle(){const v=$$('ghost-toggle').checked;setPref('hs',v);if(v)typSet(false);showToast(v?'Ghost Mode ON · status and typing hidden':'Ghost Mode OFF')}
+const privRow=t=>{const p=[...document.querySelectorAll('#screen-privacy p')].find(x=>x.textContent.trim()===t);return p?p.closest('.justify-between'):null};
+(function(){const _ro=renderOrbits;renderOrbits=function(){const all=state.contacts,n=parseInt(lsGet('orbit_prox','5'),10)||5;state.contacts=all.slice(0,n);try{_ro()}finally{state.contacts=all}}})();
+
+/* ---- privacy: app lock (PIN + biometrics) ---- */
+const LK=()=>{try{return JSON.parse(lsGet('orbit_lock_'+me,'null'))}catch(e){return null}};
+async function pinHash(pin,s){const k=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:ub(s),iterations:100000},k,256))}
+function lockSetup(){
+ sheet('<h3 class="text-sm font-bold text-rose-300">Set app lock PIN</h3><p class="text-[11px] text-slate-300">ORBIT will ask for this PIN after you leave the app for 10 seconds. Fingerprint or Face unlock is added if your phone supports it.</p><input id="pn1" type="password" inputmode="numeric" maxlength="6" placeholder="New PIN (4–6 digits)" class="w-full bg-orbit-surface border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none"><input id="pn2" type="password" inputmode="numeric" maxlength="6" placeholder="Repeat PIN" class="w-full bg-orbit-surface border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none">'+sbtn('lockSave()','lock','Turn on app lock','bg-gradient-to-r from-rose-500 to-fuchsia-600 text-white')+sbtn("closeSheet();$$('lock-toggle').checked=false",'close','Cancel'));
+}
+async function lockSave(){
+ const a=$$('pn1').value,b=$$('pn2').value;if(!/^\d{4,6}$/.test(a))return showToast('PIN must be 4–6 digits');if(a!==b)return showToast('PINs don’t match');
+ const s=b64(crypto.getRandomValues(new Uint8Array(16))),cfg={s,h:await pinHash(a,s),n:a.length,cred:''};
+ try{if(window.PublicKeyCredential&&navigator.credentials){const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'ORBIT'},user:{id:enc.encode(me),name:me,displayName:me},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});cfg.cred=b64(c.rawId)}}catch(e){}
+ lsSet('orbit_lock_'+me,JSON.stringify(cfg));closeSheet();$$('lock-toggle').checked=true;showToast(cfg.cred?'App lock on · biometrics enabled':'App lock on · PIN only');
+}
+function lockOffAsk(){
+ sheet('<h3 class="text-sm font-bold text-rose-300">Turn off app lock</h3><input id="pn0" type="password" inputmode="numeric" maxlength="6" placeholder="Enter your PIN" class="w-full bg-orbit-surface border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none">'+sbtn('lockOff()','lock_open','Turn off','bg-rose-600 text-white')+sbtn("closeSheet();$$('lock-toggle').checked=true",'close','Cancel'));
+}
+async function lockOff(){const c=LK();if(c&&await pinHash($$('pn0').value,c.s)!==c.h)return showToast('Wrong PIN');try{localStorage.removeItem('orbit_lock_'+me)}catch(e){}closeSheet();$$('lock-toggle').checked=false;showToast('App lock off')}
+let LKB='',LKF=0,LKT=0;
+function lockEl(){let o=$$('lock2');if(!o){o=document.createElement('div');o.id='lock2';o.className='hidden absolute inset-0 z-[95] bg-orbit-bg flex flex-col items-center justify-center px-8';$$('app-shell').appendChild(o)}return o}
+function lockDraw(){
+ const c=LK(),o=lockEl(),n=c?c.n:4;
+ const key=(k,ic)=>`<button onclick="lkKey('${k}')" class="w-[68px] h-[68px] rounded-full ${ic?'':'bg-white/8 border border-white/10'} text-2xl font-semibold text-white active:bg-white/20 flex items-center justify-center">${ic?`<span class="ms text-[26px] ${ic==='backspace'?'text-slate-300':'text-cyan-300'}">${ic}</span>`:k}</button>`;
+ o.innerHTML=`<div class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-cyan-400 to-violet-500 flex items-center justify-center shadow-[0_0_32px_rgba(34,211,238,0.45)]"><span class="ms text-[34px] text-white">lock</span></div><h2 class="text-lg font-extrabold text-white mt-4">ORBIT is locked</h2><p class="text-xs text-slate-400 mt-1">Enter your PIN to continue</p><div id="lk-dots" class="flex gap-3 mt-6 mb-8">${Array.from({length:n},(_,i)=>`<i class="w-3.5 h-3.5 rounded-full border-2 border-cyan-300 ${i<LKB.length?'bg-cyan-300':''}"></i>`).join('')}</div><div class="grid grid-cols-3 gap-x-6 gap-y-4">${['1','2','3','4','5','6','7','8','9'].map(k=>key(k)).join('')}${c&&c.cred?key('bio','fingerprint'):'<span></span>'}${key('0')}${key('del','backspace')}</div>`;
+}
+function lockShow(){if(!me||!LK())return;LKB='';LKF=0;lockDraw();lockEl().classList.remove('hidden');if(LK().cred)bioUnlock()}
+async function bioUnlock(){const c=LK();if(!c||!c.cred)return;try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub(c.cred)}],userVerification:'required',timeout:60000}});lockEl().classList.add('hidden')}catch(e){}}
+async function lkKey(k){
+ const c=LK();if(!c)return;if(k==='bio')return bioUnlock();if(k==='del')LKB=LKB.slice(0,-1);else if(LKB.length<c.n)LKB+=k;lockDraw();
+ if(LKB.length===c.n){if(await pinHash(LKB,c.s)===c.h){LKB='';lockEl().classList.add('hidden')}else{LKB='';LKF++;if(navigator.vibrate)navigator.vibrate(200);if(LKF>=5){lockEl().classList.add('hidden');showToast('Too many wrong PINs');logout();return}lockDraw();const d=$$('lk-dots');if(d){d.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:240})}}}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)LKT=Date.now();else if(me&&LK()&&Date.now()-LKT>10000)lockShow()});
+
+/* ---- privacy: real encrypted backup ---- */
+let RKMEM='';
+const bakPrefs=()=>getBackupPrefs();
+function saveBackupPrefs(){const p=getBackupPrefs();p.includeMedia=$$('bak-media-toggle').checked;p.wifiOnly=true;p.e2e=$$('bak-e2e-toggle').checked;p.passphrase='';p.recoveryKey='';lsSet(BACKUP_PREFS_KEY,JSON.stringify(p))}
+function generateRecoveryKey(){const h=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');RKMEM=h.match(/.{4}/g).join('-');$$('bak-recovery-key').textContent=RKMEM;showToast('New recovery key · write it down, it is shown only once')}
+function copyRecoveryKey(){if(!RKMEM)return showToast('Generate a recovery key first');const i=document.createElement('input');i.value=RKMEM;document.body.appendChild(i);i.select();try{document.execCommand('copy')}catch(e){}i.remove();showToast('Recovery key copied')}
+async function wrapKey(secret,raw){const s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),km=await crypto.subtle.importKey('raw',enc.encode(secret),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:s,iterations:200000},km,{name:'AES-GCM',length:256},false,['encrypt']);return{s:b64(s),iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,raw))}}
+async function unwrapKey(secret,w){const km=await crypto.subtle.importKey('raw',enc.encode(secret),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:ub(w.s),iterations:200000},km,{name:'AES-GCM',length:256},false,['decrypt']);return crypto.subtle.decrypt({name:'AES-GCM',iv:ub(w.iv)},k,ub(w.ct))}
+function bakData(){
+ const inc=getBackupPrefs().includeMedia,chats=[];let n=0;
+ state.contacts.forEach(c=>{const l=(state.messages[c.id]||[]).filter(m=>m.type!=='sys'&&(inc||!m.media));n+=l.length;chats.push({id:c.id,name:c.rawName||c.id,msgs:l.map(m=>({t:m.ts,me:m.sender==='me',k:m.type||'text',x:m.raw||'',f:m.media?{n:m.media.n||'',mt:m.media.mt||'',sz:m.media.sz||0}:null}))})});
+ return{chats,stats:{messages:n,chats:chats.length},user:me,ts:new Date().toISOString()};
+}
+async function bakBuild(){
+ const d=bakData(),pr=getBackupPrefs(),pass=$$('bak-passphrase').value;
+ if(!pr.e2e)return{file:{app:'ORBIT',v:4,enc:false,data:d},stats:d.stats};
+ if(pass.length<6)throw new Error('Set a passphrase (6+ characters) first');
+ const K=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await crypto.subtle.importKey('raw',K,'AES-GCM',false,['encrypt']);
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(d)));
+ const f={app:'ORBIT',v:4,enc:true,w1:await wrapKey(pass,K),iv:b64(iv),ct:b64(ct)};if(RKMEM)f.w2=await wrapKey(RKMEM,K);
+ return{file:f,stats:d.stats};
+}
+async function startBackupNow(){
+ const btn=$$('backup-now-btn'),wrap=$$('backup-progress-wrap'),bar=$$('backup-progress-bar'),pct=$$('backup-progress-pct'),lbl=$$('backup-progress-label'),pill=$$('backup-status-pill');
+ btn.disabled=true;wrap.classList.remove('hidden');pill.textContent='Encrypting…';lbl.textContent='Encrypting chat history…';bar.style.width='40%';pct.textContent='40%';
+ try{const {file,stats}=await bakBuild(),raw=JSON.stringify(file);bar.style.width='100%';pct.textContent='100%';
+  lsSet(BACKUP_STORAGE_KEY,JSON.stringify({timestamp:new Date().toISOString(),stats,size:raw.length}));loadBackupMetaUI();saveUrl(URL.createObjectURL(new Blob([raw],{type:'application/json'})),'orbit-backup-'+new Date().toISOString().slice(0,10)+'.orbitbak');
+  lbl.textContent='Backup complete';pill.textContent='Saved';showToast('Encrypted backup downloaded')}
+ catch(e){pill.textContent='Ready';showToast(e.message||'Backup failed')}
+ btn.disabled=false;setTimeout(()=>wrap.classList.add('hidden'),1400);
+}
+function downloadCurrentBackup(){startBackupNow()}
+function handleRestoreFile(ev){
+ const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;
+ const r=new FileReader();r.onload=()=>{let j;try{j=JSON.parse(r.result)}catch(e){return showToast('Not a valid .orbitbak file')}
+  if(!j||j.app!=='ORBIT')return showToast('Not an ORBIT backup');
+  if(!j.enc)return archive(j.data);window.__bk=j;
+  sheet('<h3 class="text-sm font-bold text-cyan-300">Open encrypted backup</h3><p class="text-[11px] text-slate-300">Enter the passphrase or the recovery key. The backup opens as a read-only archive.</p><input id="bk-pass" type="password" placeholder="Passphrase or recovery key" class="w-full bg-orbit-surface border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none">'+sbtn('bakOpen()','lock_open','Decrypt','bg-gradient-to-r from-emerald-500 to-cyan-500 text-white')+sbtn('closeSheet()','close','Cancel'));
+ };r.readAsText(f);
+}
+async function bakOpen(){
+ const j=window.__bk,s=$$('bk-pass').value;let K=null;
+ for(const w of [j.w1,j.w2]){if(!w)continue;try{K=await unwrapKey(s,w);break}catch(e){}}
+ if(!K)return showToast('Wrong passphrase or key');
+ try{const key=await crypto.subtle.importKey('raw',K,'AES-GCM',false,['decrypt']);archive(JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.iv)},key,ub(j.ct)))));closeSheet()}catch(e){showToast('Backup is damaged')}
+}
+function archive(d){
+ let o=$$('arch');if(!o){o=document.createElement('div');o.id='arch';o.className='hidden absolute inset-0 z-[92] bg-orbit-bg flex flex-col';$$('app-shell').appendChild(o)}
+ const show=i=>{const c=d.chats[i];$$('arch-body').innerHTML=c.msgs.length?c.msgs.map(m=>`<div class="flex ${m.me?'justify-end':'justify-start'} mt-1.5"><div class="max-w-[80%] rounded-2xl px-3 py-1.5 text-[13px] ${m.me?'bg-emerald-600/70 text-white':'bg-white/10 text-slate-100'}">${m.f?`<span class="ms text-[16px] mr-1">attach_file</span>${esc(m.f.n||m.k)}`:''}${esc(m.x)}<div class="text-[10px] opacity-60 text-right">${m.t?new Date(m.t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</div></div></div>`).join(''):'<p class="text-center text-xs text-slate-400 py-8">No messages in this chat.</p>';$$('arch-t').textContent=c.name};
+ o.innerHTML=`<div class="safe-top px-4 pb-3 flex items-center gap-3 border-b border-white/10 glass-strong"><button onclick="$$('arch').classList.add('hidden')" class="w-9 h-9 rounded-full glass flex items-center justify-center"><span class="ms">close</span></button><div><p class="text-sm font-bold text-white">Backup archive (read-only)</p><p id="arch-t" class="text-[11px] text-cyan-300"></p></div></div><div class="flex gap-2 overflow-x-auto no-scrollbar px-3 py-2 border-b border-white/5">${d.chats.map((c,i)=>`<button data-i="${i}" class="arch-c chip px-3 py-1.5 rounded-full glass text-[11px] text-slate-200 whitespace-nowrap">${esc(c.name)} · ${c.msgs.length}</button>`).join('')}</div><div id="arch-body" class="flex-1 overflow-y-auto px-3 py-3 no-scrollbar"></div>`;
+ o.querySelectorAll('.arch-c').forEach(b=>b.onclick=()=>show(+b.dataset.i));o.classList.remove('hidden');if(d.chats.length)show(0);else $$('arch-body').innerHTML='<p class="text-center text-xs text-slate-400 py-8">This backup has no chats.</p>';
+ showToast('Backup opened · '+d.stats.messages+' messages');
+}
+
+/* ---- apply everything on login ---- */
+function syncPrivacyUI(){
+ const p=P[me];aliasSync();
+ const ty=privRow('Zero-Knowledge Contact Sync');
+ if(ty){ty.querySelector('.ms').textContent='keyboard';const ps=ty.querySelectorAll('p');ps[0].textContent='Typing Indicator';ps[1].textContent='Show others when you are typing';const i=ty.querySelector('input');i.removeAttribute('onchange');i.checked=p.ty!==false;i.onchange=()=>{setPref('ty',i.checked);if(!i.checked)typSet(false);showToast(i.checked?'Typing indicator ON':'Typing indicator OFF · you also won’t see others typing')}}
+ const lk=privRow('Biometric App Lock');
+ if(lk){lk.querySelector('.ms').textContent='lock';const ps=lk.querySelectorAll('p');ps[0].textContent='App Lock (PIN & Biometrics)';ps[1].textContent='Locks after 10s in the background';const i=lk.querySelector('input');i.id='lock-toggle';i.removeAttribute('onchange');i.checked=!!LK();i.onchange=()=>{if(i.checked){i.checked=false;lockSetup()}else{i.checked=true;lockOffAsk()}}}
+ const bd=lsGet('orbit_burn_'+me,'0')==='1';state.burnMode=bd;$$('default-burn-toggle').checked=bd;$$('burn-toggle-btn').classList.toggle('bg-orbit-surface',false);
+ const rg=document.querySelector('#screen-privacy input[type=range]');if(rg){const n=parseInt(lsGet('orbit_prox','5'),10)||5;rg.value=n;$$('proximity-val').textContent='Top '+n+' Orbits';rg.oninput=()=>{$$('proximity-val').textContent='Top '+rg.value+' Orbits';lsSet('orbit_prox',rg.value);renderOrbits()}}
+ const wf=$$('bak-wifi-toggle');if(wf){const r=wf.closest('.justify-between');if(r)r.classList.add('hidden')}
+ const fg=$$('backup-freq-grid');if(fg){const c=fg.closest('.glass');if(c)c.classList.add('hidden')}
+ const mp=[...document.querySelectorAll('#screen-backup p')].find(x=>x.textContent.trim()==='Include Voice Vibes & Media');if(mp){mp.textContent='Include media info';mp.nextElementSibling.textContent='File names and sizes. The media files themselves are not exported.'}
+ $$('bak-recovery-key').textContent=RKMEM||'Tap “generate” to create one';
+ $$('bak-e2e-toggle').checked=true;$$('bak-e2e-panel').classList.remove('hidden');
+}
+(function(){const _en=enterApp;enterApp=function(){_en();syncPrivacyUI();watchTyping();setTimeout(()=>{if(LK())lockShow()},50)};const _lo=logout;logout=function(){typSet(false);clearInterval(TYPW);TYPU&&TYPU();TYPU=null;TYP={};const o=$$('lock2');if(o)o.classList.add('hidden');_lo()}})();
+</script>
+<style id="orbit-v2">
+/* ===== ORBIT v2: fonts, polish, typing, badge, notifications ===== */
+html{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:'cv11','ss03','calt'}
+body{letter-spacing:-.006em}
+h1,h2,h3{letter-spacing:-.02em;font-weight:800}
+.tnum,time{font-variant-numeric:tabular-nums}
+input,textarea,button{font-family:inherit}
+html:not(.fonts-ok) .ms{color:transparent!important;width:1em;overflow:hidden;text-indent:-9999px}
+::selection{background:rgba(34,211,238,.35)}
+button{transition:transform .14s ease,background-color .2s ease,opacity .2s ease}
+button:active{transform:scale(.96)}
+:focus-visible{outline:2px solid rgba(34,211,238,.7);outline-offset:2px}
+.glass{box-shadow:0 8px 28px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)}
+.glass-strong{box-shadow:0 10px 36px -12px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.07)}
+#toast>div{border-radius:16px!important;box-shadow:0 12px 34px -10px rgba(0,0,0,.75)!important}
+#chat-messages .msg-row>div{box-shadow:0 4px 14px -8px rgba(0,0,0,.6)}
+/* modern typing indicator */
+#typing-b>div{padding:10px 15px!important;gap:5px!important;border-radius:20px 20px 20px 6px!important;background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(139,92,246,.2))!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 8px 24px -10px rgba(34,211,238,.55),inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(14px)}
+#typing-b>div::after{content:'typing';margin-left:6px;font-size:11px;font-weight:600;letter-spacing:.03em;color:rgba(226,232,240,.8)}
+#typing-b .tdot{width:7px!important;height:7px!important;background:linear-gradient(135deg,#22d3ee,#a78bfa)!important;animation:tWave 1.3s infinite cubic-bezier(.45,0,.55,1)}
+@keyframes tWave{0%,60%,100%{transform:translateY(0) scale(.8);opacity:.5}30%{transform:translateY(-5px) scale(1.15);opacity:1}}
+/* verified badge */
+.vb{display:inline-block;vertical-align:-3px;margin-left:4px;filter:drop-shadow(0 2px 4px rgba(29,123,255,.55))}
+.vb-av{position:absolute;right:-3px;bottom:-3px;z-index:5;line-height:0}
+/* notification banner */
+#nb{position:absolute;left:10px;right:10px;top:max(env(safe-area-inset-top),10px);z-index:96;display:flex;gap:12px;align-items:center;padding:11px 13px;border-radius:20px;background:rgba(14,19,42,.92);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 44px -14px rgba(0,0,0,.85);transform:translateY(-130%);transition:transform .38s cubic-bezier(.2,.9,.25,1.1)}
+#nb.on{transform:translateY(0)}
+#nb .av{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#22d3ee,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:none}
+#nb b{display:block;font-size:13.5px;color:#fff}
+#nb span.t{display:block;font-size:12.5px;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nb i{margin-left:auto;font-style:normal;font-size:10px;color:#34d399;font-weight:700;letter-spacing:.08em}
+#pv-cover{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 30% 20%,#131c42,#060714 70%);display:none;align-items:center;justify-content:center}
+#pv-cover.on{display:flex}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="vbG" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#7fd0ff"/><stop offset=".45" stop-color="#1e86ff"/><stop offset="1" stop-color="#0a45c8"/></radialGradient>
+<linearGradient id="vbH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs></svg>
+<script id="orbit-v2-js">
+/* ===== ORBIT v2 JS ===== */
+(function(){
+const ICON='icon-192.png';
+/* fonts: hide icon ligature text until Material Symbols is ready */
+(function(){const ok=()=>document.documentElement.classList.add('fonts-ok');
+ try{Promise.race([document.fonts.load('24px "Material Symbols Outlined"'),new Promise(r=>setTimeout(r,3000))]).then(ok,ok)}catch(e){ok()}})();
+
+/* glossy 3D verified badge */
+let pts='';for(let i=0;i<24;i++){const a=i*Math.PI/12-Math.PI/2,r=i%2?41:47;pts+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}
+const VB=(s=18,c='vb')=>`<span class="${c}" style="width:${s}px;height:${s}px"><svg viewBox="0 0 100 100" width="${s}" height="${s}"><path d="${pts}Z" fill="url(#vbG)" stroke="#1566e8" stroke-width="4" stroke-linejoin="round"/><path d="${pts}Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-linejoin="round" transform="translate(0 -1)"/><ellipse cx="42" cy="27" rx="27" ry="15" fill="url(#vbH)"/><path d="M30 52l13 13 27-29" fill="none" stroke="rgba(0,40,130,.45)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 2.5)"/><path d="M30 52l13 13 27-29" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+window.VB=VB;
+const OWNER='khizar1';let V={},VW=0;
+const isVer=u=>u===OWNER||!!V[u];
+function badges(){
+ if(!me||!P[me])return;const av=$$('orbit-user-initials'),box=av&&av.parentElement;
+ if(box){const o=box.querySelector('.vb-av'),v=isVer(me)&&!P[me].ao;if(v&&!o){box.style.position='relative';box.insertAdjacentHTML('beforeend',VB(22,'vb vb-av'))}else if(!v&&o)o.remove()}
+ const sl=$$('chat-status-line'),nm=sl&&sl.previousElementSibling,u=state.activeContactId;
+ if(nm){const o=nm.querySelector('.vb'),v=u&&isVer(u);if(v&&!o)nm.insertAdjacentHTML('beforeend',VB(15));else if(!v&&o)o.remove()}
+}
+function watchV(){if(VW||!db)return;VW=1;db.doc('meta/verified').onSnapshot(s=>{V=s.exists?(s.data().ids||{}):{};badges();renderChatsList();if($$('adm')&&!$$('adm').classList.contains('hidden'))admDraw()},()=>{})}
+const _rcl=renderChatsList;renderChatsList=function(){const sv=[];state.contacts.forEach(c=>{if(isVer(c.id)){sv.push([c,c.name]);c.name+=VB(14)}});try{_rcl()}finally{sv.forEach(([c,n])=>{c.name=n})}};
+/* ---- owner admin panel ---- */
+async function vSet(u,on){
+ u=(u||'').trim().toLowerCase().replace(/^@/,'');if(me!==OWNER)return showToast('Owner only');if(!u)return showToast('Enter a User ID');
+ if(u===OWNER)return showToast('Owner is always verified');
+ try{if(on){const x=await db.doc('profiles/'+u).get();if(!x.exists)return showToast('No user with ID “'+u+'”')}
+  const r=await db.doc('meta/verified').get(),ids=r.exists?Object.assign({},r.data().ids||{}):{};ids[u]=on;await db.doc('meta/verified').set({ids});
+  V=ids;badges();renderChatsList();admDraw();showToast(on?'Badge given to @'+u:'Badge removed from @'+u)}catch(e){showToast('Could not save · check Firestore rules')}
+}
+window.vSet=vSet;
+async function admDraw(){
+ let o=$$('adm');if(!o){o=document.createElement('div');o.id='adm';o.className='hidden absolute inset-0 z-[93] bg-orbit-bg flex flex-col';$$('app-shell').appendChild(o)}
+ const ids=Object.keys(V).filter(k=>V[k]);await Promise.all(ids.map(k=>prof(k).catch(()=>{})));
+ o.innerHTML=`<div class="safe-top px-4 pb-3 flex items-center gap-3 border-b border-white/10 glass-strong"><button onclick="$$('adm').classList.add('hidden')" class="w-9 h-9 rounded-full glass flex items-center justify-center"><span class="ms">arrow_back</span></button><div><p class="text-sm font-bold text-white flex items-center">Admin Panel ${VB(15)}</p><p class="text-[11px] text-cyan-300">Owner: @${OWNER}</p></div></div>
+ <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4"><div class="glass rounded-2xl p-4"><p class="text-xs font-bold text-white mb-1">Give verified badge</p><p class="text-[11px] text-slate-400 mb-3">Only people you approve here get the blue badge.</p><div class="flex gap-2"><input id="adm-in" placeholder="User ID, e.g. ali123" autocapitalize="off" class="flex-1 min-w-0 bg-orbit-surface border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none"><button onclick="vSet($$('adm-in').value,true)" class="px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 text-white text-xs font-bold">Verify</button></div></div>
+ <div class="glass rounded-2xl p-2"><p class="text-[11px] font-bold text-slate-400 px-2 py-2 tracking-wide">VERIFIED (${ids.length+1})</p>
+ <div class="flex items-center gap-3 px-2 py-2.5"><div class="flex-1"><p class="text-sm font-semibold text-white flex items-center">@${OWNER}${VB(15)}</p><p class="text-[11px] text-slate-400">Owner · always verified</p></div></div>
+ ${ids.map(k=>`<div class="flex items-center gap-3 px-2 py-2.5 border-t border-white/5"><div class="flex-1 min-w-0"><p class="text-sm font-semibold text-white flex items-center truncate">${esc(P[k]&&P[k].rn||P[k]&&P[k].name||k)}${VB(15)}</p><p class="text-[11px] text-slate-400">@${esc(k)}</p></div><button data-u="${esc(k)}" onclick="vSet(this.dataset.u,false)" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-[11px] font-bold">Remove</button></div>`).join('')}
+ ${ids.length?'':'<p class="text-center text-[11px] text-slate-500 py-4">No one else is verified yet.</p>'}</div></div>`;
+}
+window.admOpen=async()=>{if(me!==OWNER)return;await admDraw();$$('adm').classList.remove('hidden')};
+
+/* ---- notifications ---- */
+const NP={on:lsGet('orbit_notif','1')==='1',pv:lsGet('orbit_nprev','1')==='1',sn:lsGet('orbit_nsnd','1')==='1'};
+const seenN={};let AC=null;
+function ding(){if(!NP.sn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[880,1320].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(.12,t+i*.09+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.09+.3);o.connect(g);g.connect(AC.destination);o.start(t+i*.09);o.stop(t+i*.09+.32)})}catch(e){}}
+let NBT=0;
+function banner(c,body){
+ let b=$$('nb');if(!b){b=document.createElement('div');b.id='nb';$$('app-shell').appendChild(b)}
+ b.innerHTML=`<div class="av">${esc(c.initials||'')}</div><div style="min-width:0"><b>${esc(c.name)}</b><span class="t">${esc(body)}</span></div><i>NOW</i>`;
+ b.onclick=()=>{b.classList.remove('on');openContactChat(c.id)};requestAnimationFrame(()=>b.classList.add('on'));
+ clearTimeout(NBT);NBT=setTimeout(()=>b.classList.remove('on'),4800);
+}
+async function swShow(t,b,id){try{const r=await navigator.serviceWorker.getRegistration(),o={body:b,icon:ICON,badge:ICON,tag:'orbit-'+id,renotify:true,data:{id},vibrate:[80,40,80]};if(r)r.showNotification(t,o);else new Notification(t,o)}catch(e){}}
+function fire(c,d){
+ const body=NP.pv?previewOf(d.pl):'New message',name=NP.pv?c.name:'ORBIT';
+ ding();if(navigator.vibrate)navigator.vibrate([60,40,60]);
+ if(document.hidden){if(window.Notification&&Notification.permission==='granted')swShow(name,body,d.o)}else banner(c,body);
+}
+function setBadge(n){
+ try{n>0?navigator.setAppBadge&&navigator.setAppBadge(n):navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}
+ document.title=(n>0?'('+n+') ':'')+'ORBIT — Next-Gen Messenger';
+ try{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,64,64);g.addColorStop(0,'#22d3ee');g.addColorStop(1,'#8b5cf6');x.fillStyle=g;x.beginPath();x.roundRect(2,2,60,60,16);x.fill();x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.ellipse(32,32,22,10,-.5,0,7);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(32,32,7,0,7);x.fill();
+  if(n>0){x.fillStyle='#ef4444';x.beginPath();x.arc(48,16,14,0,7);x.fill();x.fillStyle='#fff';x.font='bold 18px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n>9?'9+':n,48,17)}
+  let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.href=c.toDataURL()}catch(e){}
+}
+function notifyNew(){
+ let total=0;
+ inbox.forEach(d=>{const c=cmap[d.o];if(!c)return;const mine=d.lf===me;if(!mine&&d.t>(readAt[d.o]||0))total++;
+  if(mine||d.t<=(seenN[d.o]||0))return;seenN[d.o]=d.t;if(d.t<=T0)return;
+  const open=state.currentScreen==='chat'&&state.activeContactId===d.o&&!document.hidden;
+  if(open||c.muted||!NP.on)return;fire(c,d)});
+ setBadge(total);
+}
+const _rb=rebuild;rebuild=function(){_rb();try{notifyNew()}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me){let n=0;inbox.forEach(d=>{if(d.lf!==me&&d.t>(readAt[d.o]||0))n++});setBadge(n)}});
+if('serviceWorker' in navigator){if(location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{const id=e.data&&e.data.open;if(id&&cmap[id])openContactChat(id)})}
+
+/* ---- app-switcher privacy cover ---- */
+function cover(on){let o=$$('pv-cover');if(!o){o=document.createElement('div');o.id='pv-cover';o.innerHTML='<div style="text-align:center"><div style="width:72px;height:72px;margin:0 auto;border-radius:22px;background:linear-gradient(135deg,#22d3ee,#8b5cf6);box-shadow:0 0 40px rgba(34,211,238,.5)"></div><p style="color:#94a3b8;font-size:12px;margin-top:14px;letter-spacing:.2em;font-weight:700">ORBIT</p></div>';document.body.appendChild(o)}o.classList.toggle('on',on)}
+const CV=()=>lsGet('orbit_cover','1')==='1';
+document.addEventListener('visibilitychange',()=>{if(me&&CV())cover(document.hidden)});
+addEventListener('pagehide',()=>{if(me&&CV())cover(true)});addEventListener('pageshow',()=>cover(false));
+
+/* ---- install ---- */
+let DIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+async function installApp(){
+ if(standalone())return showToast('ORBIT is already installed');
+ if(DIP){DIP.prompt();try{await DIP.userChoice}catch(e){}DIP=null;return}
+ if(/iphone|ipad|ipod/i.test(navigator.userAgent))return sheet('<h3 class="text-sm font-bold text-cyan-300">Install ORBIT</h3><p class="text-[12px] text-slate-300 leading-relaxed">Safari mein <b>Share</b> button dabayen, phir <b>Add to Home Screen</b> chunein. Iske baad ORBIT app ki tarah khulega.</p>'+sbtn('closeSheet()','check','Got it'));
+ showToast('Browser menu → Install app / Add to Home screen');
+}
+window.installApp=installApp;
+
+/* ---- settings rows (cloned from existing privacy rows) ---- */
+function mkRow(after,id,icon,t,s,on,fn){
+ if($$(id))return $$(id).closest('.justify-between');
+ const r=after.cloneNode(true),ps=r.querySelectorAll('p'),i=r.querySelector('input');
+ r.querySelector('.ms').textContent=icon;ps[0].textContent=t;ps[1].textContent=s;
+ if(i){i.id=id;i.removeAttribute('onchange');i.checked=on;i.onchange=()=>fn(i)}
+ after.after(r);return r;
+}
+const _sp=syncPrivacyUI;
+syncPrivacyUI=function(){
+ _sp();watchV();badges();
+ const lk=privRow('App Lock (PIN & Biometrics)');if(!lk)return;
+ let r=mkRow(lk,'np-on','notifications','Message Notifications','Banner, sound and phone alerts for new messages',NP.on,async i=>{
+  if(i.checked&&window.Notification&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
+  if(i.checked&&window.Notification&&Notification.permission==='denied')showToast('In-app alerts ON · enable system alerts in browser settings');else showToast(i.checked?'Notifications ON':'Notifications OFF');
+  NP.on=i.checked;lsSet('orbit_notif',i.checked?'1':'0')});
+ r=mkRow(r,'np-pv','visibility','Show Message Preview','Turn off to show only “New message”',NP.pv,i=>{NP.pv=i.checked;lsSet('orbit_nprev',i.checked?'1':'0');showToast(i.checked?'Previews ON':'Previews hidden')});
+ r=mkRow(r,'np-sn','volume_up','Notification Sound','Soft chime when a message arrives',NP.sn,i=>{NP.sn=i.checked;lsSet('orbit_nsnd',i.checked?'1':'0');if(i.checked)ding();showToast(i.checked?'Sound ON':'Sound OFF')});
+ r=mkRow(r,'np-cv','blur_on','Hide App in App Switcher','Blurs ORBIT when you switch apps or minimise',CV(),i=>{lsSet('orbit_cover',i.checked?'1':'0');showToast(i.checked?'App switcher privacy ON':'App switcher privacy OFF')});
+ if(!$$('np-inst')){const x=r.cloneNode(true);x.querySelector('.ms').textContent='install_mobile';const ps=x.querySelectorAll('p');ps[0].textContent='Install ORBIT App';ps[1].textContent='Add to home screen · opens full screen';const lb=x.querySelector('label');lb.outerHTML='<button id="np-inst" onclick="installApp()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 text-white text-[11px] font-bold shrink-0">Install</button>';r.after(x)}
+ if(me===OWNER&&!$$('np-adm')){const ins=$$('np-inst').closest('.justify-between'),x=ins.cloneNode(true);x.querySelector('.ms').textContent='admin_panel_settings';const ps=x.querySelectorAll('p');ps[0].textContent='Admin Panel';ps[1].textContent='Approve or remove verified badges';const bt=x.querySelector('button');bt.id='np-adm';bt.textContent='Open';bt.setAttribute('onclick','admOpen()');ins.after(x)}
+};
+const _oc=openContactChat;openContactChat=async function(id){await _oc(id);badges()};
+const _sw=switchScreen;switchScreen=function(n){_sw(n);if(n==='profile'||n==='privacy')badges()};
+})();
+</script>
+
 </body>
 </html>

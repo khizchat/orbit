@@ -4894,5 +4894,21 @@ button,[onclick],label{touch-action:manipulation}
 function put(el){if(el&&!el.querySelector(':scope>.ob-credit'))el.insertAdjacentHTML('beforeend',h)}
 put(document.querySelector('#auth-screen>div'));put(document.getElementById('screen-privacy'))})();
 </script>
+<style id="orbit-chatfix">
+/* chat layout fixes (verified by rendering at 390x844) */
+#screen-chat>div:first-child{border-width:0 0 1px!important;border-radius:0!important}
+#bottom-nav{border-width:1px 0 0 0!important;border-radius:0!important}
+#screen-chat .safe-bottom{width:100%;max-width:100%;overflow:hidden}
+#screen-chat .safe-bottom>.flex{width:100%;min-width:0}
+#screen-chat .safe-bottom>.flex>div{min-width:0!important;flex:1 1 0%}
+#chat-input{min-width:0!important;width:0;flex:1 1 0%}
+#send-mic-btn{flex:0 0 48px!important}
+#screen-chat #chat-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#screen-chat #chat-name .vb{display:inline-block;vertical-align:-3px}
+#screen-chat>div:first-child>div:last-child{gap:2px!important}
+#screen-chat>div:first-child>div:last-child button{width:38px!important;height:38px!important;background:transparent!important;border:0!important}
+#screen-chat>div:first-child>div:first-child{gap:8px!important}
+#screen-chat #chat-status-line{font-size:12px}
+</style>
 </body>
 </html>

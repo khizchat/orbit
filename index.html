@@ -209,6 +209,44 @@
     #toast { border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
     button { transition: transform .12s ease, background-color .15s ease; }
   </style>
+<style id="orbit-v4-css">
+/* ===== ORBIT v4 polish ===== */
+html{scroll-behavior:smooth}
+::selection{background:rgba(45,212,191,.35);color:#fff}
+button,[role=button],label{touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid rgba(45,212,191,.65);outline-offset:2px;border-radius:12px}
+button{transition:transform .14s ease,background-color .18s ease,opacity .18s ease,border-color .18s ease}
+button:active{transform:scale(.97)}
+#bottom-nav .nav-btn{min-height:48px;position:relative;border-radius:16px}
+#bottom-nav .nav-btn:active{transform:scale(.92)}
+#bottom-nav .nav-btn .ms{font-size:22px !important}
+#bottom-nav .nav-btn span:last-child{font-size:10.5px}
+.screen .glass{transition:border-color .2s ease,box-shadow .2s ease}
+.screen .glass:hover{border-color:rgba(45,212,191,.18)}
+#sheet-modal:not(.hidden) #sheet-body{animation:v4up .24s cubic-bezier(.2,.8,.2,1)}
+#v4-stars,#cp{animation:v4fade .2s ease}
+@keyframes v4up{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+@keyframes v4fade{from{opacity:0}to{opacity:1}}
+@media (min-width:640px){
+  #app-shell{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 30px 90px rgba(0,0,0,.65),0 0 120px rgba(45,212,191,.07)}
+  .no-scrollbar{scrollbar-width:thin;scrollbar-color:rgba(45,212,191,.25) transparent}
+  .no-scrollbar::-webkit-scrollbar{display:block;width:6px}
+  .no-scrollbar::-webkit-scrollbar-thumb{background:rgba(45,212,191,.25);border-radius:6px}
+}
+/* clickable links in bubbles */
+.v4-link{color:#99f6e4;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+.v4-link:hover{color:#fff}
+/* connection banner */
+.v4-net{position:absolute;left:50%;top:max(env(safe-area-inset-top),8px);z-index:96;display:flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;pointer-events:none;
+  transform:translate(-50%,-140%);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s ease;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.v4-net.on{transform:translate(-50%,0);opacity:1}
+.v4-net.off{background:rgba(190,24,93,.92)}
+.v4-net.ok{background:rgba(13,148,136,.95)}
+.v4-net .ms{font-size:16px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+</style>
 </head>
 <body class="flex items-center justify-center">
 
@@ -4184,7 +4222,7 @@ renderChatMessages=function(){
   }else if(m.type==='capsule'){
    body=`<div onclick="showToast('Locked capsule 🔒')" class="cursor-pointer max-w-[84%] rounded-[18px] p-3 bg-gradient-to-br from-amber-500/20 to-pink-600/20 border border-amber-400/40"><div class="text-xs font-bold text-amber-300 flex items-center gap-1"><span class="ms text-[16px]">lock_clock</span>Locked Capsule</div><p class="text-[11px] text-amber-100 mt-1">${m.trigger}</p><div class="text-[10px] text-slate-400 text-right mt-1">${m.time}</div></div>`;
   }else{
-   body=`<div onclick="openReactionPicker(${m.id})" onpointerdown="this.classList.add('revealed')" onpointerup="this.classList.remove('revealed')" onpointerleave="this.classList.remove('revealed')" class="cursor-pointer max-w-[80%] rounded-[18px] ${tail} px-3 pt-1.5 pb-1 text-[14px] leading-snug ${skin} ${blur}">${fw}${q}<div class="flex items-end justify-between gap-2.5"><p class="whitespace-pre-wrap break-words min-w-0">${m.text}</p><span class="shrink-0 pb-px">${meta}</span></div></div>`;
+   body=`<div onclick="openReactionPicker(${m.id})" onpointerdown="this.classList.add('revealed')" onpointerup="this.classList.remove('revealed')" onpointerleave="this.classList.remove('revealed')" class="cursor-pointer max-w-[80%] rounded-[18px] ${tail} px-3 pt-1.5 pb-1 text-[14px] leading-snug ${skin} ${blur}">${fw}${q}<div class="flex items-end justify-between gap-2.5"><p class="whitespace-pre-wrap break-words min-w-0">${lk(m.text)}</p><span class="shrink-0 pb-px">${meta}</span></div></div>`;
   }
   wrap.innerHTML=body+rx;box.appendChild(wrap);
  });
@@ -4760,7 +4798,7 @@ function cpOpen(){
  <h2 class="text-xl font-extrabold text-white mt-3 flex items-center justify-center">${esc(p.name||u)}${isVer(u)?VB(20):''}</h2><p class="text-xs text-cyan-300 mt-0.5">@${esc(u)}</p><p class="text-[11px] text-slate-400 mt-1">${esc(c.lastSeen||'')}</p></div>
  <div class="px-4 flex gap-2.5">${act('chat','Message',"$$('cp').classList.add('hidden')",1)}${act(mu?'volume_off':'notifications','Mute',"cpMute()")}${act(fv?'star':'star_outline','Favorite',"cpFav()")}${act('verified_user','Safety',"showSafety()")}</div>
  <div class="mx-4 mt-4 glass rounded-2xl overflow-hidden">${row('info','About',esc(p.about||'Hey there! I am using ORBIT.'))}${p.disc&&p.city?row('location_on','City',esc(p.city)):''}${row('alternate_email','User ID','@'+esc(u))}${row('lock','Encryption','End-to-end encrypted chat')}</div>
- <div class="mx-4 mt-4 glass rounded-2xl overflow-hidden"><div class="px-4 py-3 flex items-center justify-between"><p class="text-xs font-bold text-white">Shared in this chat</p><p class="text-[11px] text-slate-400 tnum">${ms.filter(m=>m.type!=='sys').length} messages</p></div><div class="grid grid-cols-4 gap-2 px-3 pb-3 text-center">${[['image','Photos',n('image')],['videocam','Videos',n('video')],['mic','Voice',n('voice')],['description','Files',n('file')]].map(x=>`<div class="rounded-xl bg-white/5 py-2.5"><span class="ms text-[18px] text-cyan-300">${x[0]}</span><p class="text-sm font-bold text-white tnum">${x[2]}</p><p class="text-[10px] text-slate-400">${x[1]}</p></div>`).join('')}</div></div>
+ ${window.cpTools?cpTools(u):''}<div class="mx-4 mt-4 glass rounded-2xl overflow-hidden"><div class="px-4 py-3 flex items-center justify-between"><p class="text-xs font-bold text-white">Shared in this chat</p><p class="text-[11px] text-slate-400 tnum">${ms.filter(m=>m.type!=='sys').length} messages</p></div><div class="grid grid-cols-4 gap-2 px-3 pb-3 text-center">${[['image','Photos',n('image')],['videocam','Videos',n('video')],['mic','Voice',n('voice')],['description','Files',n('file')]].map(x=>`<div class="rounded-xl bg-white/5 py-2.5"><span class="ms text-[18px] text-cyan-300">${x[0]}</span><p class="text-sm font-bold text-white tnum">${x[2]}</p><p class="text-[10px] text-slate-400">${x[1]}</p></div>`).join('')}</div></div>
  <div class="mx-4 mt-4"><button onclick="cpBlock()" class="w-full py-3 rounded-2xl ${bl?'bg-teal-600/30 text-teal-200':'bg-rose-500/15 text-rose-300'} font-bold text-sm flex items-center justify-center gap-2"><span class="ms text-[18px]">${bl?'lock_open':'block'}</span>${bl?'Unblock':'Block'} ${esc(p.name||u)}</button></div></div>`;
  o.classList.remove('hidden');
 }
@@ -4898,7 +4936,7 @@ put(document.querySelector('#auth-screen>div'));put(document.getElementById('scr
 /* chat layout fixes (verified by rendering at 390x844) */
 #screen-chat>div:first-child{border-width:0 0 1px!important;border-radius:0!important}
 #bottom-nav{border-width:1px 0 0 0!important;border-radius:0!important}
-#screen-chat .safe-bottom{width:100%;max-width:100%;overflow:hidden}
+#screen-chat .safe-bottom{width:100%;max-width:100%;position:relative}
 #screen-chat .safe-bottom>.flex{width:100%;min-width:0}
 #screen-chat .safe-bottom>.flex>div{min-width:0!important;flex:1 1 0%}
 #chat-input{min-width:0!important;width:0;flex:1 1 0%}
@@ -4910,5 +4948,446 @@ put(document.querySelector('#auth-screen>div'));put(document.getElementById('scr
 #screen-chat>div:first-child>div:first-child{gap:8px!important}
 #screen-chat #chat-status-line{font-size:12px}
 </style>
+<style id="orbit-v3">
+/* ===== ORBIT v3 ===== */
+.nav-btn{position:relative}
+.nbadge{position:absolute;top:-1px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #020606}
+#ob-act{padding:0 16px 10px}
+#ob-act p{font-size:11px;font-weight:700;letter-spacing:.08em;color:#6f8b86;text-transform:uppercase;margin:0 0 8px}
+#ob-act .row{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none}
+#ob-act .row::-webkit-scrollbar{display:none}
+#ob-act button{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:56px}
+#ob-act .av{position:relative;width:52px;height:52px;border-radius:50%;padding:2px}
+#ob-act .av>div{width:100%;height:100%;border-radius:50%;background:#081110;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px}
+#ob-act .av i{position:absolute;right:0;bottom:1px;width:13px;height:13px;border-radius:50%;background:#2dd4bf;border:2.5px solid #020606}
+#ob-act span{font-size:11px;color:#a9c2be;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* scroll to bottom */
+#sfab{position:absolute;right:14px;bottom:calc(100% + 10px);width:42px;height:42px;border-radius:50%;background:rgba(6,16,16,.94);border:1px solid rgba(45,212,191,.4);color:#5eead4;display:none;align-items:center;justify-content:center;box-shadow:0 8px 24px -6px rgba(0,0,0,.8);z-index:20}
+#sfab.on{display:flex}
+#sfab b{position:absolute;top:-8px;right:-4px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#14b8a6;color:#021;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center}
+#sfab b.on{display:flex}
+/* emoji panel */
+#emo{position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);height:268px;border-radius:22px;background:#050c0c;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 44px -10px #000;display:none;flex-direction:column;z-index:25;overflow:hidden}
+#emo.on{display:flex}
+#emo .tabs{display:flex;gap:2px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.07)}
+#emo .tabs button{flex:1;height:36px;border-radius:12px;color:#86a39e}
+#emo .tabs button.a{background:rgba(45,212,191,.16);color:#5eead4}
+#emo .grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px;align-content:start}
+#emo .grid button{height:38px;font-size:24px;line-height:1;border-radius:10px}
+#emo .grid button:active{background:rgba(255,255,255,.1)}
+/* in-chat search */
+#cs{display:none;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(3,8,8,.9);flex:none}
+#cs.on{display:flex}
+#cs .f{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:14px;background:#081110;border:1px solid rgba(255,255,255,.12)}
+#cs input{flex:1;min-width:0;background:transparent;color:#fff;outline:none;font-size:16px}
+#cs small{font-size:12px;color:#86a39e;white-space:nowrap}
+#cs button{width:36px;height:36px;border-radius:50%;color:#5eead4;flex:none}
+.cs-hit>div{outline:2px solid rgba(45,212,191,.35);outline-offset:2px}
+.cs-cur>div{outline:2px solid #2dd4bf!important;outline-offset:2px;box-shadow:0 0 22px rgba(45,212,191,.5)!important}
+/* wallpapers + text size */
+#screen-chat[data-ts="s"]{--ct:13.5px}#screen-chat[data-ts="m"]{--ct:15px}#screen-chat[data-ts="l"]{--ct:17px}
+#chat-messages .msg-row>div:not(.flex){font-size:var(--ct,15px)!important}
+#screen-chat[data-wp="black"] #chat-messages{background:#000}
+#screen-chat[data-wp="dots"] #chat-messages{background:radial-gradient(rgba(45,212,191,.17) 1.2px,transparent 1.5px) 0 0/22px 22px,#020808}
+#screen-chat[data-wp="waves"] #chat-messages{background:repeating-linear-gradient(135deg,rgba(45,212,191,.055) 0 2px,transparent 2px 20px),#020909}
+#screen-chat[data-wp="teal"] #chat-messages{background:linear-gradient(165deg,#07403b,#031413 55%,#010605)}
+.wp-sw{height:84px;border-radius:16px;border:2px solid transparent;position:relative;overflow:hidden}
+.wp-sw.a{border-color:#2dd4bf}
+.wp-sw span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 4px #000}
+.seg{display:flex;gap:6px}.seg button{flex:1;height:44px;border-radius:14px;background:rgba(255,255,255,.06);color:#c3d6d2;font-weight:700}.seg button.a{background:linear-gradient(90deg,#2dd4bf,#0d9488);color:#03211e}
+#chat-messages a{overflow-wrap:anywhere;word-break:normal}
+</style>
+<script id="orbit-v3-js">
+(function(){
+const LS=k=>{try{return JSON.parse(lsGet('orbit_'+k+'_'+me,'[]'))}catch(e){return[]}};
+const TG=(k,u)=>{const a=LS(k),i=a.indexOf(u);i<0?a.push(u):a.splice(i,1);lsSet('orbit_'+k+'_'+me,JSON.stringify(a));return i<0};
+window.lk=t=>String(t||'').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 text-cyan-200" onclick="event.stopPropagation()">$1</a>');
+
+/* ---- flags applied on every rebuild + nav badge ---- */
+function flags(){const P1=LS('pin'),A=LS('arc');Object.values(cmap).forEach(c=>{c.pinned=P1.includes(c.id);c.arch=A.includes(c.id)})}
+function navBadge(){const n=(state.contacts||[]).reduce((a,c)=>a+(c.unread>0&&!c.muted&&!c.arch?c.unread:0),0),b=document.querySelector('.nav-btn[data-nav="chats"]');if(!b)return;let x=b.querySelector('.nbadge');if(n>0){if(!x){x=document.createElement('b');x.className='nbadge';b.appendChild(x)}x.textContent=n>99?'99+':n}else if(x)x.remove()}
+window.navBadge=navBadge;
+const _rb=rebuild;rebuild=function(){flags();_rb();navBadge()};
+
+/* ---- chat list: archive filter, active strip ---- */
+function pills(){const p=document.querySelector('.cfilter-pill');if(!p)return;const bar=p.parentElement,n=LS('arc').length;let a=bar.querySelector('[data-cfilter="archived"]');
+ if(!a){a=document.createElement('button');a.dataset.cfilter='archived';a.className='cfilter-pill glass text-slate-300 whitespace-nowrap';a.onclick=()=>{state.chatFilter='archived';document.querySelectorAll('.cfilter-pill').forEach(x=>{const on=x.dataset.cfilter==='archived';x.className=on?'cfilter-pill px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 whitespace-nowrap transition':'cfilter-pill px-3.5 py-1.5 rounded-full text-[11px] font-medium glass text-slate-300 whitespace-nowrap transition'});renderChatsList()};bar.appendChild(a)}
+ a.textContent='Archived'+(n?' · '+n:'')}
+function strip(){const list=$$('chats-list');if(!list)return;let s=$$('ob-act');if(!s){s=document.createElement('div');s.id='ob-act';list.parentElement.insertBefore(s,list)}
+ const A=LS('arc'),on=(state.contacts||[]).filter(c=>c.online&&!A.includes(c.id)&&c.id!==me).slice(0,12);
+ if(!on.length||state.chatFilter==='archived'||($$('chat-search')||{}).value){s.style.display='none';return}s.style.display='';
+ s.innerHTML='<p>Active now</p><div class="row">'+on.map(c=>`<button data-u="${c.id}" onclick="openContactChat(this.dataset.u)"><div class="av bg-gradient-to-tr ${c.color||'from-cyan-400 to-violet-500'}"><div>${c.initials||''}</div><i></i></div><span>${(c.rawName||c.name||'').split(' ')[0]}</span></button>`).join('')+'</div>'}
+const _rcl=renderChatsList;renderChatsList=function(){const all=state.contacts,A=LS('arc');state.contacts=all.filter(c=>state.chatFilter==='archived'?A.includes(c.id):!A.includes(c.id));try{_rcl()}finally{state.contacts=all}pills();strip();navBadge()};
+
+/* ---- profile chat tools ---- */
+window.cpTools=u=>{const p=LS('pin').includes(u),a=LS('arc').includes(u),t=(ic,l,fn,on)=>`<button onclick="${fn}" class="w-full flex items-center gap-3 px-4 py-3.5 border-t border-white/5 text-left active:bg-white/5"><span class="ms text-[22px] text-cyan-300">${ic}</span><span class="flex-1 text-[14px] text-white font-medium">${l}</span>${on===undefined?'<span class="ms text-[20px] text-slate-500">chevron_right</span>':`<span class="text-[11px] font-bold ${on?'text-cyan-300':'text-slate-500'}">${on?'ON':'OFF'}</span>`}</button>`;
+ return `<div class="mx-4 mt-4 glass rounded-2xl overflow-hidden" style="padding:0">${t('search','Search in chat',"cpSearch()")}${t('push_pin','Pin chat',"cpPin()",p)}${t('archive','Archive chat',"cpArc()",a)}${t('download','Export chat (.txt)',"cpExport()")}</div>`};
+window.cpPin=()=>{const u=state.activeContactId,on=TG('pin',u);if(cmap[u])cmap[u].pinned=on;showToast(on?'Chat pinned to top':'Chat unpinned');renderChatsList();cpOpen()};
+window.cpArc=()=>{const u=state.activeContactId,on=TG('arc',u);if(cmap[u])cmap[u].arch=on;showToast(on?'Chat archived':'Chat restored');renderChatsList();cpOpen()};
+window.cpExport=()=>{const u=state.activeContactId,ms=(state.messages[u]||[]).filter(m=>m.type!=='sys'),nm=(P[u]&&P[u].name)||u;
+ if(!ms.length)return showToast('Nothing to export yet');
+ const L=ms.map(m=>{const d=m.ts?new Date(m.ts):null,t=d?d.toLocaleString():'',w=m.sender==='me'?'You':nm,b=m.media?'['+(m.type||'file')+(m.media.n?': '+m.media.n:'')+']':(m.raw||'');return `[${t}] ${w}: ${b}`});
+ const url=URL.createObjectURL(new Blob(['ORBIT chat with '+nm+' (@'+u+')\nExported '+new Date().toLocaleString()+'\n\n'+L.join('\n')],{type:'text/plain'}));saveUrl(url,'orbit-chat-'+u+'.txt');showToast('Chat exported · '+ms.length+' messages')};
+
+/* ---- in-chat search ---- */
+let HITS=[],HI=0;
+function csEl(){let b=$$('cs');if(!b){b=document.createElement('div');b.id='cs';b.innerHTML='<div class="f"><span class="ms" style="font-size:20px;color:#86a39e">search</span><input id="cs-in" type="text" placeholder="Search in this chat" autocomplete="off"><small id="cs-n"></small></div><button onclick="csStep(-1)"><span class="ms">keyboard_arrow_up</span></button><button onclick="csStep(1)"><span class="ms">keyboard_arrow_down</span></button><button onclick="csClose()"><span class="ms">close</span></button>';const st=$$('screen-chat').children[1];st.after(b);$$('cs-in').addEventListener('input',csRun)}return b}
+function csRun(){const q=$$('cs-in').value.trim().toLowerCase(),rows=[...document.querySelectorAll('#chat-messages .msg-row')];rows.forEach(r=>r.classList.remove('cs-hit','cs-cur'));HITS=q?rows.filter(r=>(r.textContent||'').toLowerCase().includes(q)):[];HITS.forEach(r=>r.classList.add('cs-hit'));HI=HITS.length-1;csShow()}
+function csShow(){const n=$$('cs-n');HITS.forEach(r=>r.classList.remove('cs-cur'));if(!HITS.length){n.textContent=$$('cs-in').value?'0':'';return}const r=HITS[HI];r.classList.add('cs-cur');const bx=$$('chat-messages');bx.scrollTo({top:bx.scrollTop+(r.getBoundingClientRect().top-bx.getBoundingClientRect().top)-bx.clientHeight/2+r.offsetHeight/2,behavior:'smooth'});$$('app-shell').scrollTop=0;n.textContent=(HI+1)+'/'+HITS.length}
+window.csStep=d=>{if(!HITS.length)return;HI=(HI+d+HITS.length)%HITS.length;csShow()};
+window.csOpen=()=>{csEl().classList.add('on');$$('cs-in').focus({preventScroll:true});$$('app-shell').scrollTop=0};
+window.csClose=()=>{const b=$$('cs');if(b)b.classList.remove('on');$$('cs-in')&&($$('cs-in').value='');csRun()};
+window.cpSearch=()=>{$$('cp').classList.add('hidden');csOpen()};
+(function(){const st=$$('screen-chat').children[1];if(st&&!st.querySelector('[data-cs]'))st.insertAdjacentHTML('afterbegin','<button data-cs onclick="csOpen()" class="px-2.5 py-1 rounded-full text-[10px] font-semibold glass text-slate-300 whitespace-nowrap flex items-center gap-1 transition"><span class="ms">search</span> Search</button>')})();
+const _rc=renderChatMessages;renderChatMessages=function(){_rc.apply(this,arguments);fabTrack();const b=$$('cs');if(b&&b.classList.contains('on')&&$$('cs-in').value){const k=HI;csRun();if(HITS.length){HI=Math.min(k,HITS.length-1);csShow()}}};
+
+/* ---- scroll-to-bottom FAB ---- */
+let AWAY=0,LASTN=0;
+const comp=$$('chat-input').closest('.safe-bottom'),box=$$('chat-messages');
+const fab=document.createElement('button');fab.id='sfab';fab.innerHTML='<span class="ms">keyboard_arrow_down</span><b></b>';comp.appendChild(fab);
+const far=()=>box.scrollHeight-box.scrollTop-box.clientHeight>260;
+function fabUpd(){fab.classList.toggle('on',far());if(!far())AWAY=0;const b=fab.querySelector('b');b.textContent=AWAY;b.classList.toggle('on',AWAY>0)}
+function fabTrack(){const n=(state.messages[state.activeContactId]||[]).length;if(far()&&n>LASTN&&LASTN)AWAY+=n-LASTN;LASTN=n;fabUpd()}
+box.addEventListener('scroll',fabUpd,{passive:true});
+fab.onclick=()=>{box.scrollTo({top:box.scrollHeight,behavior:'smooth'});AWAY=0;setTimeout(fabUpd,400)};
+
+/* ---- emoji picker ---- */
+const EM={'sentiment_satisfied':'😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😋 😛 😜 🤪 😎 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 😶 😐 😑 😬 🙄 😯 😴 🤤 😷 🤒 🤕 🤢 🤮 🤧 😈 💀 👻 🤡'.split(' '),
+'waving_hand':'👍 👎 👌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ ✋ 🤚 🖐 👋 🤝 🙏 👏 🙌 👐 🤲 💪 🦾 ✍️ 🤳 🙋 🤦 🤷 💃 🕺 🏃 🚶 🧘'.split(' '),
+'favorite':'❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ✨ 🌟 ⭐ 💫 🔥 💯 ✅ ❌ ⚡ 🎉 🎊 🎁 🏆 🥇'.split(' '),
+'emoji_nature':'🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦅 🦉 🐝 🦋 🐢 🐍 🐬 🐳 🌹 🌸 🌼 🌻 🌴 🌵 🍀 🌙 ☀️ ⛅ 🌈 ❄️ 🌊'.split(' '),
+'restaurant':'🍎 🍊 🍋 🍌 🍉 🍇 🍓 🍒 🍑 🥭 🍍 🥥 🥑 🍅 🥕 🌽 🍕 🍔 🍟 🌭 🌮 🍗 🍖 🍜 🍣 🍪 🍰 🎂 🍫 🍩 ☕ 🍵 🥤 🍺'.split(' ')};
+const emo=document.createElement('div');emo.id='emo';
+emo.innerHTML='<div class="tabs">'+Object.keys(EM).map((k,i)=>`<button data-k="${k}" class="${i?'':'a'}"><span class="ms" style="font-size:22px">${k}</span></button>`).join('')+'</div><div class="grid"></div>';comp.appendChild(emo);
+function emoDraw(k){emo.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('a',b.dataset.k===k));emo.querySelector('.grid').innerHTML=EM[k].map(e=>`<button type="button">${e}</button>`).join('');emo.querySelector('.grid').scrollTop=0}
+emo.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)emoDraw(b.dataset.k)};
+emo.querySelector('.grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=$$('chat-input'),a=i.selectionStart==null?i.value.length:i.selectionStart,z=i.selectionEnd==null?a:i.selectionEnd;i.value=i.value.slice(0,a)+b.textContent+i.value.slice(z);i.selectionStart=i.selectionEnd=a+b.textContent.length;i.dispatchEvent(new Event('input',{bubbles:true}))};
+emoDraw('sentiment_satisfied');
+const eb=document.createElement('button');eb.id='emo-btn';eb.type='button';eb.className='w-9 h-9 rounded-full flex items-center justify-center text-slate-300 active:bg-white/10 shrink-0';eb.innerHTML='<span class="ms text-[20px]">sentiment_satisfied</span>';$$('chat-input').before(eb);
+eb.onclick=()=>emo.classList.toggle('on');
+document.addEventListener('pointerdown',e=>{if(emo.classList.contains('on')&&!emo.contains(e.target)&&!eb.contains(e.target))emo.classList.remove('on')});
+
+/* ---- drafts ---- */
+const inp=$$('chat-input'),dk=()=>'orbit_dr_'+me+'_'+state.activeContactId;
+inp.addEventListener('input',()=>lsSet(dk(),inp.value));
+const _sm=sendMessage;sendMessage=function(){const r=_sm.apply(this,arguments);setTimeout(()=>{if(!inp.value)lsSet(dk(),'')},300);emo.classList.remove('on');return r};
+const _oc=openContactChat;openContactChat=async function(id){csClose();emo.classList.remove('on');AWAY=0;LASTN=0;await _oc(id);const d=lsGet('orbit_dr_'+me+'_'+id,'');if(d&&!inp.value){inp.value=d;inp.dispatchEvent(new Event('input',{bubbles:true}))}else if(!d)inp.value=inp.value&&LASTN===0?'':inp.value;applyAp();LASTN=(state.messages[id]||[]).length;fabUpd()};
+
+/* ---- appearance (wallpaper + text size) ---- */
+const WP={default:['Aurora','radial-gradient(520px 320px at 0% 0%,rgba(45,212,191,.2),transparent 65%),#020808'],black:['Black','#000'],dots:['Dots','radial-gradient(rgba(45,212,191,.3) 1.2px,transparent 1.5px) 0 0/16px 16px,#020808'],waves:['Lines','repeating-linear-gradient(135deg,rgba(45,212,191,.12) 0 2px,transparent 2px 14px),#020909'],teal:['Teal','linear-gradient(165deg,#07403b,#031413 60%,#010605)']};
+function applyAp(){const c=$$('screen-chat');c.dataset.wp=lsGet('orbit_wp','default');c.dataset.ts=lsGet('orbit_ts','m')}
+window.apSet=(k,v)=>{lsSet('orbit_'+k,v);applyAp();apOpen()};
+window.apOpen=()=>{const w=lsGet('orbit_wp','default'),t=lsGet('orbit_ts','m');
+ sheet('<h3 class="text-base font-extrabold text-white">Chat appearance</h3><p class="text-[12px] text-slate-400 -mt-1">Saved on this device.</p><p class="text-[11px] font-bold tracking-wider text-slate-400 mt-1">WALLPAPER</p><div class="grid grid-cols-3 gap-2.5">'+Object.entries(WP).map(([k,[n,bg]])=>`<button onclick="apSet('wp','${k}')" class="wp-sw ${w===k?'a':''}" style="background:${bg}"><span>${n}</span></button>`).join('')+'</div><p class="text-[11px] font-bold tracking-wider text-slate-400 mt-2">TEXT SIZE</p><div class="seg">'+[['s','Small'],['m','Medium'],['l','Large']].map(([k,n])=>`<button onclick="apSet('ts','${k}')" class="${t===k?'a':''}">${n}</button>`).join('')+'</div>'+sbtn('closeSheet()','check','Done'))};
+const _sp=syncPrivacyUI;syncPrivacyUI=function(){_sp();applyAp();flags();
+ const base=$$('np-inst')&&$$('np-inst').closest('.justify-between');if(!base||$$('np-app'))return;
+ const x=base.cloneNode(true);x.querySelector('.ms').textContent='palette';const ps=x.querySelectorAll('p');ps[0].textContent='Chat Appearance';ps[1].textContent='Wallpaper and text size';const b=x.querySelector('button');b.id='np-app';b.textContent='Customize';b.setAttribute('onclick','apOpen()');base.after(x)};
+applyAp();
+})();
+</script>
+<script id="orbit-v4-js">
+/* ================= ORBIT v4: Hide Orbit ID, invite links, starred, export, panic, storage, offline, shortcuts ================= */
+(function(){
+'use strict';
+const g=id=>document.getElementById(id);
+const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
+const lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsd=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const toast=m=>{try{showToast(m)}catch(e){}};
+const MASK='\u2022\u2022\u2022\u2022\u2022\u2022';
+let shown=false,shownT=null,booted=false;
+const hidden=()=>!!(me&&P[me]&&P[me].hid);
+const hiddenOthers=()=>Object.keys(P||{}).filter(k=>k!==me&&P[k]&&P[k].hid);
+
+function copyText(t){
+ try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).catch(()=>{});return}}catch(e){}
+ const i=document.createElement('input');i.value=t;i.style.cssText='position:fixed;opacity:0';document.body.appendChild(i);i.select();
+ try{document.execCommand('copy')}catch(e){}i.remove();
+}
+
+/* ---------- 1. HIDE MY ORBIT ID ---------- */
+function paintId(){
+ const el=g('wave-code-display');if(!el||!me)return;
+ const h=hidden(),want=(h&&!shown)?'@'+MASK:'@'+me;
+ if(el.textContent!==want)el.textContent=want;
+ const eye=g('v4-eye');if(eye){eye.classList.toggle('hidden',!h);const ic=eye.querySelector('.ms');if(ic){const w=shown?'visibility':'visibility_off';if(ic.textContent!==w)ic.textContent=w}}
+ const t=g('v4-hid');if(t&&t.checked!==h)t.checked=h;
+ const st=g('v4-hid-st');if(st){const w=h?'ID hidden: others see \u201CID hidden\u201D. Only people with your invite link can start a chat.':'Visible: anyone can find you by your exact User ID.';if(st.textContent!==w)st.textContent=w}
+ const bd=g('v4-hid-badge');if(bd)bd.classList.toggle('hidden',!h);
+}
+function setHidden(v){
+ if(!me)return;
+ P[me].hid=v;shown=false;paintId();
+ try{people=null}catch(e){}
+ try{db.doc('profiles/'+me).update({hid:v}).catch(()=>toast('Could not save. Check your connection.'))}catch(e){}
+ toast(v?'Orbit ID hidden. You are now unlisted in People search.':'Orbit ID visible again');
+ refreshTools();
+}
+window.v4Eye=function(){
+ if(!hidden())return;shown=!shown;clearTimeout(shownT);
+ if(shown)shownT=setTimeout(()=>{shown=false;paintId()},8000);
+ paintId();
+};
+window.v4Invite=function(){
+ if(!me)return;
+ const url=location.href.split('#')[0]+'#add='+encodeURIComponent(me);
+ copyText(url);toast('Invite link copied. Share it only with people you trust.');
+};
+window.regenerateWaveCode=function(){
+ if(!me)return;copyText('@'+me);
+ toast(hidden()&&!shown?'Orbit ID copied (still hidden on screen)':'Orbit ID copied: @'+me);
+};
+function buildIdCard(){
+ const d=g('wave-code-display');if(!d||!me)return;
+ const card=d.closest('.glass');if(!card)return;
+ if(!d.parentNode.classList.contains('v4-idrow')){
+  const w=document.createElement('div');w.className='v4-idrow flex items-center gap-2';
+  d.parentNode.insertBefore(w,d);w.appendChild(d);
+  w.insertAdjacentHTML('beforeend','<button id="v4-eye" onclick="v4Eye()" aria-label="Show or hide ID" class="hidden w-8 h-8 rounded-full glass flex items-center justify-center active:scale-90 transition shrink-0"><span class="ms text-base text-cyan-200">visibility_off</span></button>');
+ }
+ const old=g('v4-id-tools');old&&old.remove();
+ const x=document.createElement('div');x.id='v4-id-tools';x.className='glass rounded-3xl p-4 space-y-3 border border-violet-400/25';
+ x.innerHTML=`<div class="flex items-center gap-2"><span class="ms text-violet-300">shield_person</span><span class="text-xs font-bold text-white">Orbit ID privacy</span><span id="v4-hid-badge" class="hidden ml-auto px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 text-[10px] font-bold">HIDDEN</span></div>
+ ${tg('v4-hid','visibility_off','violet','Hide my Orbit ID','Mask your ID on every screen and unlist you from People search')}
+ <p id="v4-hid-st" class="text-[10px] leading-relaxed text-slate-400"></p>
+ <button onclick="v4Invite()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-500/20 to-cyan-500/20 border border-violet-400/35 text-xs font-semibold text-violet-100 active:scale-[0.98] transition flex items-center justify-center gap-2"><span class="ms text-base">link</span>Copy private invite link</button>`;
+ card.parentNode.insertBefore(x,card.nextSibling);
+ const t=g('v4-hid');t.checked=hidden();t.onchange=()=>setHidden(t.checked);
+ paintId();
+}
+
+/* hide other people's hidden IDs in every list / sheet */
+function maskOthers(){
+ const H=hiddenOthers();if(!H.length)return;
+ const roots=['cp','people-list','blocked-list','sheet-body','v4-stars'].map(g).filter(Boolean);
+ roots.forEach(r=>{
+  const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;const todo=[];
+  while((n=w.nextNode())){if(n.nodeValue.indexOf('@')>-1)todo.push(n)}
+  todo.forEach(n=>{let s=n.nodeValue,c=false;H.forEach(u=>{const k='@'+u;if(s.indexOf(k)>-1){s=s.split(k).join('@'+MASK);c=true}});if(c)n.nodeValue=s});
+ });
+}
+
+/* invite link: #add=<id> */
+async function handleAdd(){
+ const m=(location.hash||'').match(/^#add=([A-Za-z0-9_.]{3,20})$/);if(!m||!me)return;
+ const u=m[1].toLowerCase();
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ if(u===me)return toast('That is your own invite link');
+ try{
+  const s=await db.doc('profiles/'+u).get();
+  if(!s.exists)return toast('This invite link is not valid');
+  P[u]=s.data();toast('Opening chat with '+(P[u].name||'user'));
+  await startChatWith(u);
+ }catch(e){toast('Could not open the invite. Try again.')}
+}
+
+/* people finder: hidden-ID users are unlisted */
+if(typeof renderPeople==='function'){
+ const _rp=renderPeople;
+ renderPeople=function(){
+  if(!people)return _rp.apply(this,arguments);
+  const all=people;people=all.filter(p=>!p.hid);
+  try{return _rp.apply(this,arguments)}finally{people=all}
+ };
+}
+
+/* ---------- 2. STARRED MESSAGES (saved on device) ---------- */
+const SK=()=>'orbit_v4_stars_'+me;
+const getStars=()=>{try{const a=JSON.parse(ls(SK(),'[]'));return Array.isArray(a)?a:[]}catch(e){return[]}};
+const putStars=a=>lss(SK(),JSON.stringify(a.slice(-300)));
+function labelOf(m){
+ if(m.raw)return m.raw;
+ const t={image:'Photo',video:'Video',voice:'Voice note',file:'File',capsule:'Time capsule'}[m.type];
+ return t?('['+t+(m.media&&m.media.n?': '+m.media.n:'')+']'):'[Message]';
+}
+if(typeof toggleStarFromPicker==='function'){
+ const _ts=toggleStarFromPicker;
+ toggleStarFromPicker=function(){
+  try{
+   const u=state.activeContactId,m=(state.messages[u]||[]).find(x=>x.id===state.selectedMsgId);
+   if(m&&m.dbId&&me){
+    let a=getStars();
+    if(!m.starred){if(!a.some(s=>s.k===m.dbId))a.push({k:m.dbId,u:u,t:labelOf(m).slice(0,400),ts:m.ts||Date.now(),mine:m.sender==='me'})}
+    else a=a.filter(s=>s.k!==m.dbId);
+    putStars(a);setTimeout(refreshTools,50);
+   }
+  }catch(e){}
+  return _ts.apply(this,arguments);
+ };
+}
+if(typeof renderChatMessages==='function'){
+ const _rc=renderChatMessages;
+ renderChatMessages=function(){
+  try{
+   if(me){const set=new Set(getStars().map(s=>s.k));if(set.size)(state.messages[state.activeContactId]||[]).forEach(m=>{if(m.dbId&&set.has(m.dbId))m.starred=true})}
+  }catch(e){}
+  return _rc.apply(this,arguments);
+ };
+}
+window.v4Stars=function(only){
+ if(!me)return;
+ let o=g('v4-stars');
+ if(!o){o=document.createElement('div');o.id='v4-stars';o.className='hidden absolute inset-0 z-[92] bg-orbit-bg flex flex-col';g('app-shell').appendChild(o)}
+ const list=getStars().filter(s=>!only||s.u===only).sort((a,b)=>b.ts-a.ts);
+ const nm=u=>esc((P[u]&&P[u].name)||u);
+ const when=t=>{const d=new Date(t);return d.toLocaleDateString([],{day:'numeric',month:'short'})+' \u00B7 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+ o.innerHTML=`<div class="safe-top px-3 pb-2 flex items-center gap-2 shrink-0 border-b border-white/10 glass-strong"><button onclick="g_v4Close('v4-stars')" class="w-9 h-9 rounded-full glass flex items-center justify-center"><span class="ms">arrow_back</span></button><p class="text-sm font-bold text-white flex-1">Starred messages</p><span class="text-[11px] text-slate-400 tnum">${list.length}</span></div>
+ <div class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-2">${list.length?list.map(s=>`<div class="glass rounded-2xl p-3"><div class="flex items-center gap-2 mb-1"><span class="ms text-amber-300 text-sm">star</span><span class="text-[11px] font-bold text-cyan-200 truncate">${s.mine?'You':nm(s.u)}</span><span class="text-[10px] text-slate-500">in ${nm(s.u)}</span><span class="ml-auto text-[10px] text-slate-400 whitespace-nowrap">${when(s.ts)}</span></div><p class="text-[13px] text-white break-words whitespace-pre-wrap">${esc(s.t)}</p><div class="flex gap-2 mt-2.5"><button data-u="${esc(s.u)}" onclick="v4OpenStar(this.dataset.u)" class="flex-1 py-2 rounded-xl glass text-[11px] font-semibold text-slate-100 flex items-center justify-center gap-1.5 active:scale-95"><span class="ms text-sm">chat</span>Open chat</button><button data-k="${esc(s.k)}" data-o="${esc(only||'')}" onclick="v4Unstar(this.dataset.k,this.dataset.o)" class="px-4 py-2 rounded-xl bg-rose-500/15 text-rose-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 active:scale-95"><span class="ms text-sm">star_border</span>Remove</button></div></div>`).join(''):'<div class="text-center text-xs text-slate-400 py-16 px-6"><span class="ms text-4xl text-amber-300/70 block mb-2">star</span>No starred messages yet.<br>Long-press a message and tap Star to save it here.</div>'}</div>`;
+ o.classList.remove('hidden');
+};
+window.g_v4Close=id=>{const o=g(id);o&&o.classList.add('hidden')};
+window.v4OpenStar=async function(u){
+ g_v4Close('v4-stars');g_v4Close('cp');
+ try{await openContactChat(u)}catch(e){}
+};
+window.v4Unstar=function(k,only){
+ putStars(getStars().filter(s=>s.k!==k));
+ Object.values(state.messages||{}).forEach(a=>(a||[]).forEach(m=>{if(m.dbId===k)m.starred=false}));
+ try{if(state.currentScreen==='chat')renderChatMessages()}catch(e){}
+ v4Stars(only||undefined);refreshTools();toast('Removed from starred');
+};
+
+/* ---------- 3. EXPORT CHAT ---------- */
+window.v4Export=function(){
+ const u=state.activeContactId;if(!u||!me)return;
+ const ms=(state.messages[u]||[]).filter(m=>m.type!=='sys');
+ if(!ms.length)return toast('No messages to export yet');
+ const nm=(P[u]&&P[u].name)||'Contact',mine=(P[me]&&P[me].name)||'Me';
+ const head='ORBIT chat export\nChat with: '+nm+'\nExported: '+new Date().toLocaleString()+'\nMessages: '+ms.length+'\n'+'-'.repeat(40)+'\n';
+ const body=ms.map(m=>'['+new Date(m.ts||Date.now()).toLocaleString()+'] '+(m.sender==='me'?mine:nm)+(m.starred?' \u2605':'')+': '+labelOf(m)).join('\n');
+ const blob=new Blob([head+body+'\n'],{type:'text/plain;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='orbit-chat-'+nm.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'-'+new Date().toISOString().slice(0,10)+'.txt';
+ document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+ toast('Chat exported (media is not included)');
+};
+function decorateCp(){
+ const cp=g('cp');if(!cp||cp.classList.contains('hidden')||g('v4-cp-tools'))return;
+ const b=cp.querySelector('button[onclick="cpBlock()"]');if(!b)return;
+ const u=state.activeContactId,host=b.parentNode;
+ const d=document.createElement('div');d.id='v4-cp-tools';d.className='mx-4 mt-4 glass rounded-2xl overflow-hidden';
+ const btn=(ic,t,fn,top)=>`<button onclick="${fn}" class="w-full flex items-center gap-3 px-4 py-3 ${top?'border-t border-white/5':''} text-left active:bg-white/5"><span class="ms text-[19px] text-cyan-300">${ic}</span><span class="text-[13.5px] text-white font-medium flex-1">${t}</span><span class="ms text-slate-500 text-base">chevron_right</span></button>`;
+ d.innerHTML=btn('download','Export chat (.txt)','v4Export()')+btn('star','Starred in this chat',"v4Stars('"+esc(u)+"')",1);
+ host.parentNode.insertBefore(d,host);
+}
+
+/* ---------- 4. TOOLS CARD (privacy screen) ---------- */
+function refreshTools(){
+ const c=g('v4-star-count');if(c)c.textContent=me?String(getStars().length):'0';
+}
+function buildToolsCard(){
+ const sec=g('screen-privacy');if(!sec||!me)return;
+ const old=g('v4-tools');old&&old.remove();
+ const row=(ic,col,t,s,fn,extra)=>`<button onclick="${fn}" class="w-full flex items-center gap-3 py-2.5 text-left active:opacity-70"><div class="w-9 h-9 rounded-xl bg-${col}-500/20 text-${col}-300 flex items-center justify-center shrink-0"><span class="ms text-sm">${ic}</span></div><div class="flex-1 min-w-0"><p class="text-xs font-semibold text-white">${t}</p><p class="text-[10px] text-slate-400">${s}</p></div>${extra||''}<span class="ms text-slate-500 text-base">chevron_right</span></button>`;
+ const x=document.createElement('div');x.id='v4-tools';x.className='glass rounded-3xl p-4 divide-y divide-white/5';
+ x.innerHTML=`<div class="flex items-center gap-2 pb-2.5"><span class="ms text-amber-300">bolt</span><span class="text-xs font-bold text-white">Pro tools</span></div>
+ ${row('star','amber','Starred messages','Saved on this device, open from any chat','v4Stars()','<span id="v4-star-count" class="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200 text-[10px] font-bold mr-1 tnum">0</span>')}
+ ${row('storage','sky','Storage & data','See and clear drafts and cached markers','v4Storage()')}
+ ${row('emergency','rose','Panic lock','Log out and wipe local traces in one tap','v4Panic()')}`;
+ const anchor=g('v4-id-tools')||g('live-extras')||sec.lastElementChild;
+ if(anchor&&anchor.parentNode===sec)anchor.parentNode.insertBefore(x,anchor.nextSibling);else sec.appendChild(x);
+ refreshTools();
+}
+const kb=n=>n<1024?n+' B':(n/1024).toFixed(1)+' KB';
+function usage(){
+ const cats={drafts:['orbit_dr_',0,0],reads:['orbit_read_',0,0],stars:['orbit_v4_stars_',0,0],other:['',0,0]};
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('orbit')!==0)continue;const sz=(k.length+(localStorage.getItem(k)||'').length)*2;
+  const c=Object.keys(cats).find(n=>n!=='other'&&k.indexOf(cats[n][0])===0)||'other';cats[c][1]++;cats[c][2]+=sz}}catch(e){}
+ return cats;
+}
+window.v4Storage=function(){
+ const c=usage(),line=(ic,t,k)=>`<div class="flex items-center gap-3 py-2"><span class="ms text-cyan-300 text-lg">${ic}</span><div class="flex-1"><p class="text-xs font-semibold text-white">${t}</p><p class="text-[10px] text-slate-400">${c[k][1]} item(s)</p></div><span class="text-xs text-slate-300 tnum">${kb(c[k][2])}</span></div>`;
+ sheet(`<h3 class="text-base font-extrabold text-white">Storage & data</h3><p class="text-[11px] text-slate-400 -mt-1">Only what ORBIT keeps in this browser. Your encrypted messages live on the server.</p><div class="divide-y divide-white/5">${line('edit_note','Unsent drafts','drafts')}${line('mark_chat_read','Read markers','reads')}${line('star','Starred snapshots','stars')}${line('settings','Settings & other','other')}</div>${sbtn("v4Clear('orbit_dr_')",'delete_sweep','Clear all drafts')}${sbtn("v4Clear('orbit_read_')",'mark_chat_unread','Reset read markers')}${sbtn('closeSheet()','close','Close')}`);
+};
+window.v4Clear=function(prefix){
+ try{const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(prefix)===0)del.push(k)}del.forEach(lsd)}catch(e){}
+ toast('Cleared');v4Storage();
+};
+window.v4Panic=function(){
+ sheet(`<h3 class="text-base font-extrabold text-rose-300">Panic lock</h3><p class="text-[12px] text-slate-300 leading-relaxed">You will be logged out right now and drafts, read markers and starred snapshots are erased from this device. Your account and encrypted messages stay safe on the server.</p>${sbtn('v4PanicGo()','warning','Log out and wipe this device','bg-rose-600 text-white')}${sbtn('closeSheet()','close','Cancel')}`);
+};
+window.v4PanicGo=function(){
+ try{const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.indexOf('orbit_dr_')===0||k.indexOf('orbit_read_')===0||k.indexOf('orbit_v4_')===0))del.push(k)}del.forEach(lsd)}catch(e){}
+ closeSheet();logout();
+};
+
+/* ---------- 5. OFFLINE BANNER ---------- */
+function netBar(){
+ let n=g('v4-net');
+ if(!n){n=document.createElement('div');n.id='v4-net';n.setAttribute('role','status');(g('app-shell')||document.body).appendChild(n)}
+ return n;
+}
+function netUpdate(first){
+ const n=netBar();
+ if(!navigator.onLine){n.className='v4-net on off';n.innerHTML='<span class="ms">cloud_off</span>No internet connection';}
+ else if(!first){n.className='v4-net on ok';n.innerHTML='<span class="ms">cloud_done</span>Back online';setTimeout(()=>{n.className='v4-net'},2200)}
+ else n.className='v4-net';
+}
+window.addEventListener('offline',()=>netUpdate(false));
+window.addEventListener('online',()=>netUpdate(false));
+
+/* ---------- 6. KEYBOARD SHORTCUTS ---------- */
+document.addEventListener('keydown',e=>{
+ if(!me)return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();try{openNewChatModal()}catch(x){}return}
+ if(e.key!=='Escape')return;
+ const vis=id=>{const o=g(id);return o&&!o.classList.contains('hidden')?o:null};
+ let o;
+ if(vis('sheet-modal')){closeSheet();return}
+ if((o=vis('v4-stars'))){o.classList.add('hidden');return}
+ if(vis('reaction-picker')){try{closeReactionPicker()}catch(x){}return}
+ if((o=vis('new-chat-modal'))){o.classList.add('hidden');return}
+ if((o=vis('cp'))){o.classList.add('hidden');return}
+});
+
+/* ---------- 7. CLICKABLE LINKS IN MESSAGES ---------- */
+const URLRE=/\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/gi;
+function linkify(){
+ const r=g('chat-messages');if(!r||r.textContent.indexOf('http')<0)return;
+ const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+  if(n.nodeValue.indexOf('http')<0)return NodeFilter.FILTER_REJECT;
+  const p=n.parentElement;if(!p||p.closest('a,button,.ms,script,style'))return NodeFilter.FILTER_REJECT;
+  return NodeFilter.FILTER_ACCEPT}});
+ const todo=[];let n;while((n=w.nextNode()))todo.push(n);
+ todo.forEach(n=>{
+  const s=n.nodeValue;URLRE.lastIndex=0;if(!URLRE.test(s))return;URLRE.lastIndex=0;
+  const f=document.createDocumentFragment();let last=0,m;
+  while((m=URLRE.exec(s))){
+   if(m.index>last)f.appendChild(document.createTextNode(s.slice(last,m.index)));
+   const a=document.createElement('a');a.href=m[0];a.textContent=m[0];a.target='_blank';a.rel='noopener noreferrer';a.className='v4-link';
+   a.addEventListener('click',ev=>ev.stopPropagation());f.appendChild(a);last=m.index+m[0].length;
+  }
+  if(last<s.length)f.appendChild(document.createTextNode(s.slice(last)));
+  n.parentNode.replaceChild(f,n);
+ });
+}
+
+/* ---------- boot / lifecycle ---------- */
+let rafT=0,lastRun=0,busy=false;
+function pass(){
+ if(busy)return;busy=true;
+ try{if(me){paintId();maskOthers();decorateCp();linkify()}}catch(e){}
+ busy=false;lastRun=Date.now();
+}
+function schedule(){
+ if(rafT)return;
+ const wait=Math.max(0,180-(Date.now()-lastRun));
+ rafT=setTimeout(()=>{rafT=0;requestAnimationFrame(pass)},wait);
+}
+function init(){
+ try{buildIdCard();buildToolsCard();paintId();handleAdd()}catch(e){console.error('ORBIT v4',e)}
+}
+if(typeof enterApp==='function'){const _en=enterApp;enterApp=function(){const r=_en.apply(this,arguments);setTimeout(init,60);return r}}
+if(typeof logout==='function'){const _lo=logout;logout=function(){
+ shown=false;clearTimeout(shownT);
+ ['v4-id-tools','v4-tools','v4-stars','v4-cp-tools'].forEach(i=>{const o=g(i);o&&o.remove()});
+ return _lo.apply(this,arguments);
+}}
+window.addEventListener('hashchange',()=>{if(me)handleAdd()});
+const root=g('app-shell')||document.body;
+new MutationObserver(schedule).observe(root,{childList:true,subtree:true,characterData:true});
+netUpdate(true);booted=true;
+})();
+</script>
 </body>
 </html>

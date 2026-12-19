@@ -787,7 +787,7 @@ i.v4a{display:block;width:100%;height:100%;border-radius:9999px;background-color
 
       <!-- Screenshot Shield Watermark Banner (Hidden unless active) -->
       <div id="shield-banner" class="hidden px-3 py-1 bg-amber-500/15 border-b border-amber-400/30 text-[10px] text-amber-200 text-center font-medium">
-        <span class="ms mr-1">shield</span> Screenshot Shield Active • Tap an incoming message to reveal briefly
+        <span class="ms mr-1">shield</span> Screenshot Shield Active • Hold any message to reveal
       </div>
 
       <!-- Messages Feed -->
@@ -1075,7 +1075,6 @@ i.v4a{display:block;width:100%;height:100%;border-radius:9999px;background-color
       activeContactId: 'zayn',
       translateLens: false,
       screenshotShield: false,
-      shieldByContact: {},
       burnMode: false,
       readReceipts: true,
       homeVoicePlaying: false,
@@ -1672,15 +1671,10 @@ i.v4a{display:block;width:100%;height:100%;border-radius:9999px;background-color
       renderChatMessages();
     }
     function toggleScreenshotShield() {
-      const id = state.activeContactId;
-      if (!id) return showToast('Open a chat first');
-      state.shieldByContact[id] = !state.shieldByContact[id];
-      try { localStorage.setItem('orbit_shield_' + me, JSON.stringify(state.shieldByContact)); } catch (e) {}
-      const on = !!state.shieldByContact[id];
-      document.getElementById('toggle-shield-btn')?.classList.toggle('border-amber-400/60', on);
-      document.getElementById('shield-banner')?.classList.toggle('hidden', !on);
+      state.screenshotShield = !state.screenshotShield;
+      document.getElementById('toggle-shield-btn').classList.toggle('border-amber-400/60', state.screenshotShield);
+      document.getElementById('shield-banner').classList.toggle('hidden', !state.screenshotShield);
       renderChatMessages();
-      showToast(on ? 'Shield Blur enabled for this chat' : 'Shield Blur disabled');
     }
     function toggleShieldMenu() { toggleScreenshotShield(); }
     function toggleBurnMode() {
@@ -3786,7 +3780,6 @@ async function authSubmit(){
  finally{btn.disabled=false}
 }
 function enterApp(){
- try{state.shieldByContact=JSON.parse(localStorage.getItem('orbit_shield_'+me)||'{}')||{}}catch(e){state.shieldByContact={}}
  $$('auth-screen').classList.add('hidden');const p=P[me];
  $$('orbit-user-initials').textContent=ini(p.name)||'YOU';$$('profile-avatar-text').textContent=(ini(p.name)||'Y')[0];
  $$('profile-name-input').value=p.name;$$('profile-about-input').value=p.about||'';
@@ -3830,7 +3823,6 @@ function saveRead(){try{localStorage.setItem('orbit_read_'+me,JSON.stringify(rea
 async function openContactChat(id){
  const p=await prof(id,true),c=contactFor(id);
  state.activeContactId=id;c.unread=0;readAt[id]=Date.now();saveRead();
- const shieldOn=!!state.shieldByContact[id];$$('toggle-shield-btn')?.classList.toggle('border-amber-400/60',shieldOn);$$('shield-banner')?.classList.toggle('hidden',!shieldOn);
  $$('chat-name').textContent=p.name;$$('chat-avatar').textContent=ini(p.name);
  $$('chat-avatar-wrap').className='relative w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr '+c.color+' shrink-0';
  $$('chat-status-line').textContent=c.lastSeen+(p.disc&&p.city?' • '+p.city:'');
@@ -3868,16 +3860,9 @@ function readAll(uid,docs){
  const d=inbox.find(x=>x.id===curCid);if(d&&d.lf===uid&&!d.lr){d.lr=true;db.doc('chats/'+curCid).update({lr:true})}
 }
 setInterval(()=>{
- const a=state.activeContactId,l=state.messages[a];if(!me||!l||!l.some(m=>m.burn))return;const now=Date.now(),expired=new Set();
- state.messages[a]=l.filter(m=>{
-  if(!m.burn)return true;
-  m.burnLeft=Math.max(0,Math.ceil((m.x-now)/1000));
-  const timer=document.querySelector(`[data-burn-id=\"${m.id}\"]`);
-  if(m.x<=now){expired.add(m.id);if(m.sender==='me'&&m.dbId&&!m.dd){m.dd=1;db.doc('chats/'+cidOf(a)+'/msgs/'+m.dbId).delete()}return false}
-  if(timer)timer.lastChild.textContent=m.burnLeft+'s';
-  return true;
- });
- if(expired.size&&state.currentScreen==='chat')expired.forEach(id=>document.querySelector(`#chat-messages .msg-row[data-mid=\"${id}\"]`)?.remove());
+ const a=state.activeContactId,l=state.messages[a];if(!me||!l||!l.some(m=>m.burn))return;const now=Date.now();
+ state.messages[a]=l.filter(m=>{if(!m.burn)return true;m.burnLeft=Math.max(0,Math.ceil((m.x-now)/1000));if(m.x<now){if(m.sender==='me'&&m.dbId&&!m.dd){m.dd=1;db.doc('chats/'+cidOf(a)+'/msgs/'+m.dbId).delete()}return false}return true});
+ if(state.currentScreen==='chat')renderChatMessages();
 },1000);
 
 /* ---- sending ---- */
@@ -4214,15 +4199,15 @@ renderChatMessages=function(){
  box.innerHTML='<div class="flex justify-center mb-2"><div class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] text-slate-400 flex items-center gap-1"><span class="ms text-[12px] text-cyan-300">lock</span>Messages are end-to-end encrypted</div></div>';
  let lastDay='';const imgs=[];
  list.forEach((m,idx)=>{
-  const mine=m.sender==='me',prev=idx?list[idx-1]:null,shielded=!mine&&!!state.shieldByContact?.[state.activeContactId],blur='';
+  const mine=m.sender==='me',prev=idx?list[idx-1]:null,blur=state.screenshotShield?'shield-blur':'';
   const dl=m.ts?dayLabel(m.ts):'';if(dl&&dl!==lastDay){lastDay=dl;box.insertAdjacentHTML('beforeend',`<div class="flex justify-center my-3"><span class="px-3 py-0.5 rounded-full bg-white/10 text-[10px] font-semibold text-slate-300">${dl}</span></div>`)}
   if(m.type==='sys'){box.insertAdjacentHTML('beforeend',`<div class="flex justify-center my-1.5"><span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] text-slate-300 flex items-center gap-1"><span class="ms text-[13px] ${/Missed/.test(m.raw)?'text-rose-400':'text-cyan-300'}">${/Missed/.test(m.raw)?'call_missed':'call'}</span>${m.text}<span class="text-slate-500">${m.time}</span></span></div>`);return}
   const grouped=prev&&prev.sender===m.sender&&prev.type!=='sys',first=!grouped;
-  const wrap=document.createElement('div');wrap.className=`msg-row flex flex-col ${mine?'items-end':'items-start'} ${grouped?'mt-0.5':'mt-2.5'} ${shielded?'shield-blur':''}`;wrap.dataset.mid=m.id;if(shielded)wrap.dataset.shielded='1';
+  const wrap=document.createElement('div');wrap.className=`msg-row flex flex-col ${mine?'items-end':'items-start'} ${grouped?'mt-0.5':'mt-2.5'}`;wrap.dataset.mid=m.id;
   const skin=mine?'bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 text-white shadow-[0_4px_14px_rgba(20,184,166,0.22)]':'bg-white/[0.08] border border-white/10 text-slate-100 backdrop-blur-sm';
   const tail=first?(mine?'rounded-tr-[5px]':'rounded-tl-[5px]'):'';
   const ticks=mine?(state.readReceipts&&m.read?'<span class="ms text-[13px] text-cyan-200">done_all</span>':'<span class="ms text-[13px] opacity-80">done</span>'):'';
-  const meta=`<span class="inline-flex items-center gap-0.5 text-[10px] opacity-80 whitespace-nowrap">${m.starred?'<span class="ms text-[11px] text-amber-300">star</span>':''}${m.time}${m.burn?`<span data-burn-id="${m.id}" class="text-orange-200 ml-1 inline-flex items-center"><span class="ms text-[13px]">local_fire_department</span>${m.burnLeft}s</span>`:''}${ticks}</span>`;
+  const meta=`<span class="inline-flex items-center gap-0.5 text-[10px] opacity-80 whitespace-nowrap">${m.starred?'<span class="ms text-[11px] text-amber-300">star</span>':''}${m.time}${m.burn?`<span class="text-orange-200 ml-1 inline-flex items-center"><span class="ms text-[13px]">local_fire_department</span>${m.burnLeft}s</span>`:''}${ticks}</span>`;
   const rx=(m.reactions&&m.reactions.length)?`<div class="flex gap-1 -mt-2 z-10 px-2">${m.reactions.map(r=>`<span class="text-[12px] bg-orbit-surface rounded-full px-1.5 py-0.5 border border-white/15 shadow">${r}</span>`).join('')}</div>`:'';
   const more=`<button onclick="event.stopPropagation();openReactionPicker(${m.id})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/45 text-white flex items-center justify-center"><span class="ms text-[16px]">more_horiz</span></button>`;
   const q=m.replyTo?`<div class="mb-1 px-2 py-1 rounded-lg ${mine?'bg-black/20':'bg-white/5'} border-l-[3px] border-cyan-300 text-[11px] opacity-90 line-clamp-2">${m.replyTo}</div>`:'';
@@ -4249,26 +4234,6 @@ renderChatMessages=function(){
  if(near||!box.dataset.s){box.scrollTop=box.scrollHeight;box.dataset.s=1}
  if(VA)vProg(VA.id);
 };
-/* Shield Blur: cover the entire incoming message row (text, media, files and controls).
-   First tap reveals it briefly; the next tap performs the message's normal action. */
-(function installPerChatShieldReveal(){
- const box=$$('chat-messages');
- if(!box || box.dataset.shieldRevealBound==='1')return;
- box.dataset.shieldRevealBound='1';
- box.addEventListener('click',function(e){
-  const row=e.target.closest('.msg-row[data-shielded="1"]');
-  if(!row || !box.contains(row))return;
-  if(!row.classList.contains('revealed')){
-   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   row.classList.add('revealed');
-   clearTimeout(row._shieldHideTimer);
-   row._shieldHideTimer=setTimeout(()=>row.classList.remove('revealed'),3500);
-   return;
-  }
-  clearTimeout(row._shieldHideTimer);
-  row._shieldHideTimer=setTimeout(()=>row.classList.remove('revealed'),3500);
- },true);
-})();
 /* forward / copy / delete for all message kinds */
 function openForward(){
  const m=peerMsgs().find(x=>x.id===state.selectedMsgId);closeReactionPicker();if(!m)return;window.__fwdM=m;
@@ -4475,7 +4440,7 @@ function watchTyping(){
  TYPU=db.collection('typing').where('to','==',me).onSnapshot(s=>{
   const n={};s.docs.forEach(d=>{const t=d.data().t,o=TYP[d.id];n[d.id]=o&&o.t===t?o:{t,seen:Date.now()}});TYP=n;updTyping();renderChatsList();
  },()=>{});
- TYPW=setInterval(()=>{if(me)updTyping()},5000);
+ TYPW=setInterval(()=>{if(!me)return;updTyping();if(state.currentScreen==='chats')renderChatsList()},1500);
 }
 (function(){
  const inp=$$('chat-input');let tm=0;

@@ -59,6 +59,8 @@
     }
 
     /* Full viewport mobile frame (100dvh) */
+    html { font-size: 14.5px; }
+    .msg-row { touch-action: pan-y; position: relative; }
     #app-shell { height: 100dvh; width: 100%; max-width: 520px; }
     html, body { overscroll-behavior: none; touch-action: manipulation; }
     @media (max-width: 639px) { input, textarea { font-size: 16px !important; } }
@@ -726,17 +728,16 @@
       </div>
 
       <!-- Messages Feed -->
-      <div id="chat-messages" class="flex-1 overflow-y-auto px-3.5 py-3 space-y-2.5 no-scrollbar"></div>
+      <div id="chat-messages" class="flex-1 overflow-y-auto px-3 py-3 no-scrollbar"></div>
 
       <!-- Floating Reaction Picker -->
-      <div id="reaction-picker" class="hidden absolute left-1/2 -translate-x-1/2 bottom-28 z-50 glass-strong rounded-full px-3 py-2 flex items-center gap-3 border border-white/20 shadow-2xl">
-        <button onclick="applyReaction('❤️')" class="text-xl hover:scale-125 transition">❤️</button>
-        <button onclick="applyReaction('😂')" class="text-xl hover:scale-125 transition">😂</button>
-        <button onclick="applyReaction('🔥')" class="text-xl hover:scale-125 transition">🔥</button>
-        <button onclick="applyReaction('👍')" class="text-xl hover:scale-125 transition">👍</button>
-        <button onclick="startReplyFromPicker()" class="w-7 h-7 rounded-full glass flex items-center justify-center text-cyan-300 text-xs" title="Reply"><span class="ms ">reply</span></button>
-        <button onclick="toggleStarFromPicker()" class="w-7 h-7 rounded-full glass flex items-center justify-center text-amber-300 text-xs" title="Star"><span class="ms ">star</span></button>
-        <button onclick="closeReactionPicker()" class="w-6 h-6 rounded-full text-slate-400 text-xs"><span class="ms ">close</span></button>
+      <div id="reaction-picker" class="hidden absolute inset-0 z-50 bg-black/45 flex items-end justify-center pb-24 px-4" onclick="if(event.target===this)closeReactionPicker()">
+        <div class="w-full max-w-[340px] space-y-2">
+          <div class="glass-strong rounded-full px-4 py-2 flex items-center justify-between border border-white/15 shadow-2xl"><button onclick="applyReaction('❤️')" class="text-2xl active:scale-125 transition">❤️</button><button onclick="applyReaction('😂')" class="text-2xl active:scale-125 transition">😂</button><button onclick="applyReaction('🔥')" class="text-2xl active:scale-125 transition">🔥</button><button onclick="applyReaction('👍')" class="text-2xl active:scale-125 transition">👍</button><button onclick="applyReaction('😮')" class="text-2xl active:scale-125 transition">😮</button></div>
+          <div class="glass-strong rounded-2xl p-1.5 flex items-center border border-white/15 shadow-2xl">
+            <button onclick="startReplyFromPicker()" class="flex-1 py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] text-slate-200 active:bg-white/10"><span class="ms text-[19px] text-cyan-300">reply</span>Reply</button><button onclick="openForward()" class="flex-1 py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] text-slate-200 active:bg-white/10"><span class="ms text-[19px] text-violet-300">forward</span>Forward</button><button onclick="copySelected()" class="flex-1 py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] text-slate-200 active:bg-white/10"><span class="ms text-[19px] text-slate-300">content_copy</span>Copy</button><button onclick="toggleStarFromPicker()" class="flex-1 py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] text-slate-200 active:bg-white/10"><span class="ms text-[19px] text-amber-300">star</span>Star</button><button id="rp-del" onclick="deleteSelected()" class="flex-1 py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] text-slate-200 active:bg-white/10"><span class="ms text-[19px] text-rose-300">delete</span>Delete</button>
+          </div>
+        </div>
       </div>
 
       <!-- Reply-To Quote Bar -->
@@ -759,19 +760,15 @@
       </div>
 
       <!-- Chat Composer -->
-      <div class="px-3 safe-bottom pt-1 shrink-0">
-        <div class="flex items-center gap-2">
-          <div class="flex-1 glass-strong rounded-full px-2 py-1.5 flex items-center gap-1.5 border border-white/15">
-            <button onclick="openAttachmentSheet()" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-300 hover:text-cyan-300 active:scale-95">
-              <span class="ms text-sm">attach_file</span>
-            </button>
-            <input id="chat-input" type="text" placeholder="Message..." class="flex-1 bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0" oninput="onComposerInput()" onkeydown="if(event.key==='Enter') sendMessage()" />
-            <button onclick="openCapsuleModal()" title="Time/Location Lock Capsule" class="w-8 h-8 rounded-full flex items-center justify-center text-amber-300 hover:text-amber-200 active:scale-95">
-              <span class="ms text-xs">lock</span>
-            </button>
+      <div class="px-2.5 safe-bottom pt-1.5 pb-1.5 shrink-0 border-t border-white/5 bg-orbit-bg">
+        <div class="flex items-end gap-2">
+          <div class="flex-1 glass-strong rounded-3xl px-1 flex items-center gap-0.5 border border-white/15 min-h-[44px]">
+            <button onclick="openAttachmentSheet()" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-300 active:bg-white/10 shrink-0"><span class="ms text-[20px]">attach_file</span></button>
+            <input id="chat-input" type="text" placeholder="Message" autocomplete="off" enterkeyhint="send" class="flex-1 bg-transparent text-[14px] text-white placeholder-slate-400 focus:outline-none min-w-0 py-2" oninput="onComposerInput()" onkeydown="if(event.key==='Enter') sendMessage()" />
+            <button onclick="openCapsuleModal()" title="Lock Capsule" class="w-9 h-9 rounded-full flex items-center justify-center text-amber-300 active:bg-white/10 shrink-0"><span class="ms text-[20px]">lock_clock</span></button>
           </div>
-          <button id="send-mic-btn" onclick="handleSendOrMic()" class="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-[0_0_18px_rgba(16,185,129,0.45)] active:scale-95 transition shrink-0">
-            <span id="send-mic-icon" class="ms text-sm">mic</span>
+          <button id="send-mic-btn" onclick="handleSendOrMic()" class="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-[0_0_14px_rgba(16,185,129,0.4)] active:scale-95 transition shrink-0">
+            <span id="send-mic-icon" class="ms text-[22px]">mic</span>
           </button>
         </div>
       </div>
@@ -1403,10 +1400,12 @@
       const list = state.messages[state.activeContactId] || [];
       container.innerHTML = '';
 
-      list.forEach(msg => {
+      list.forEach((msg, idx) => {
+        const prevSender = idx ? list[idx - 1].sender : null;
         const isMe = msg.sender === 'me';
         const wrap = document.createElement('div');
-        wrap.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
+        wrap.className = `msg-row flex flex-col ${isMe ? 'items-end' : 'items-start'} ${prevSender === msg.sender ? 'mt-0.5' : 'mt-2.5'}`;
+        wrap.dataset.mid = msg.id;
         wrap.id = `msg-${msg.id}`;
         const blurClass = state.screenshotShield ? 'shield-blur' : '';
 
@@ -1458,9 +1457,10 @@
             : '';
           wrap.innerHTML = `
             <div onclick="openReactionPicker(${msg.id})" onpointerdown="this.classList.add('revealed')" onpointerup="this.classList.remove('revealed')" onpointerleave="this.classList.remove('revealed')"
-                 class="cursor-pointer max-w-[82%] rounded-2xl px-3.5 py-2 text-xs ${isMe ? 'bg-gradient-to-tr from-emerald-600/85 to-cyan-600/85 text-white rounded-br-sm' : 'glass text-slate-100 rounded-bl-sm'} ${blurClass}">
+                 class="cursor-pointer max-w-[80%] rounded-2xl px-3 py-1.5 text-[13px] leading-snug ${isMe ? 'bg-gradient-to-tr from-emerald-600/90 to-cyan-600/90 text-white rounded-br-md' : 'glass text-slate-100 rounded-bl-md'} ${blurClass}">
+              ${msg.fw ? '<div class="text-[10px] italic text-slate-300/80 mb-0.5 flex items-center gap-1"><span class="ms text-[12px]">forward</span>Forwarded</div>' : ''}
               ${replyQuote}
-              <p>${msg.text}</p>
+              <p class="whitespace-pre-wrap break-words">${msg.text}</p>
               ${translateHtml}
               <div class="flex items-center justify-end text-[9px] text-slate-200/80 mt-1">${star}${msg.time}${burn}${ticks}</div>
             </div>
@@ -1474,7 +1474,7 @@
 
     function onComposerInput() {
       const hasText = document.getElementById('chat-input').value.trim().length > 0;
-      { const ic = document.getElementById('send-mic-icon'); ic.className = 'ms text-sm'; ic.textContent = hasText ? 'send' : 'mic'; }
+      { const ic = document.getElementById('send-mic-icon'); ic.className = 'ms text-[22px]'; ic.textContent = hasText ? 'send' : 'mic'; }
     }
 
     function handleSendOrMic() {
@@ -3782,7 +3782,7 @@ async function netOpen(uid){
    if(m.x&&m.x<now){if(mine&&!m.dd){m.dd=1;db.doc('chats/'+cid+'/msgs/'+m.id).delete()}return}
    const o=mobj[m.id]||(mobj[m.id]={id:nid++,reactions:[],starred:false});
    Object.assign(o,{dbId:m.id,sender:mine?'me':'them',type:pl&&pl.k==='c'?'capsule':undefined,raw:pl?pl.x:'',text:pl?esc(pl.x):'Message can’t be decrypted',trigger:pl?esc(pl.tr||''):'',
-    replyTo:pl&&pl.rp?esc(pl.rp):null,time:clk(m.t),read:!!m.r,burn:!!m.x,x:m.x,burnLeft:m.x?Math.max(0,Math.ceil((m.x-now)/1000)):0});
+    replyTo:pl&&pl.rp?esc(pl.rp):null,fw:!!(pl&&pl.fw),time:clk(m.t),read:!!m.r,burn:!!m.x,x:m.x,burnLeft:m.x?Math.max(0,Math.ceil((m.x-now)/1000)):0});
    out.push(o);
   });
   state.messages[uid]=out;
@@ -3931,6 +3931,73 @@ document.addEventListener('DOMContentLoaded',()=>{
     try{if(n==='chat'&&was!=='chat'&&location.hash!=='#chat')location.hash='chat';
         else if(was==='chat'&&n!=='chat'&&location.hash==='#chat')history.back()}catch(e){}};
   addEventListener('hashchange',function(){if(location.hash!=='#chat'&&state.currentScreen==='chat')_sw(state.lastTab)});
+})();
+</script>
+<script>
+/* ===== Chat polish: swipe-to-reply, forward, copy, delete ===== */
+function swCur(){return (state.messages[state.activeContactId]||[]).find(x=>x.id===state.selectedMsgId)}
+function openReactionPicker(id){
+ if(Date.now()-(window.__noclick||0)<350)return;
+ state.selectedMsgId=id;const m=swCur();
+ document.getElementById('rp-del').classList.toggle('hidden',!(m&&m.sender==='me'&&m.dbId));
+ document.getElementById('reaction-picker').classList.remove('hidden');
+}
+function copySelected(){
+ const m=swCur();closeReactionPicker();if(!m)return;const t=m.raw||m.text||'';
+ const fb=()=>{const i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();try{document.execCommand('copy')}catch(e){}i.remove()};
+ (navigator.clipboard?navigator.clipboard.writeText(t).catch(fb):Promise.resolve(fb()));showToast('Copied');
+}
+function deleteSelected(){
+ const m=swCur();closeReactionPicker();if(!m||m.sender!=='me'||!m.dbId)return;
+ db.doc('chats/'+cidOf(state.activeContactId)+'/msgs/'+m.dbId).delete().then(()=>showToast('Deleted for everyone')).catch(()=>showToast('Could not delete'));
+}
+function openForward(){
+ const m=swCur();closeReactionPicker();if(!m)return;window.__fwd=m.raw||m.text||'';
+ const l=state.contacts.filter(c=>c.id!==state.activeContactId);
+ sheet('<h3 class="text-sm font-bold text-cyan-300">Forward to…</h3><div class="max-h-60 overflow-y-auto space-y-1 no-scrollbar">'+(l.length?l.map(c=>`<button onclick="forwardTo('${esc(c.id)}')" class="w-full flex items-center gap-3 px-2 py-2 rounded-2xl active:bg-white/10 text-left"><div class="w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr ${c.color} shrink-0"><div class="w-full h-full rounded-full bg-orbit-surface flex items-center justify-center text-[11px] font-bold text-white">${c.initials}</div></div><span class="flex-1 text-xs font-semibold text-white truncate">${c.name}</span><span class="ms text-cyan-300">send</span></button>`).join(''):'<p class="text-xs text-slate-400 py-4 text-center">No other chats yet. Start one from Find People.</p>')+'</div>'+sbtn('closeSheet()','close','Cancel'));
+}
+async function forwardTo(uid){
+ closeSheet();
+ try{
+  const pp=await prof(uid,true);
+  if((pp.bl||[]).includes(me)||(P[me].bl||[]).includes(uid))return showToast('Can’t forward to this user');
+  const s=await seal(uid,JSON.stringify({k:'t',x:window.__fwd,fw:1})),t=Date.now(),cid=cidOf(uid);
+  await db.doc('chats/'+cid).set({m:[me,uid],t,l:s,lf:me,lr:false});
+  await db.collection('chats/'+cid+'/msgs').add({f:me,iv:s.iv,ct:s.ct,t,x:0,r:0});
+  showToast('Forwarded to '+pp.name);
+ }catch(e){showToast('Forward failed')}
+}
+function swipeReply(id){state.selectedMsgId=id;startReplyFromPicker();const i=document.getElementById('chat-input');if(i)i.focus()}
+(function(){
+ var _r=renderChatMessages;
+ renderChatMessages=function(){
+  if(window.__swipe){window.__pend=1;return}
+  _r.apply(this,arguments);
+  var c=document.getElementById('chat-messages');
+  c.insertAdjacentHTML('afterbegin','<div class="flex justify-center mb-2"><div class="px-3 py-1 rounded-full bg-white/5 text-[10px] text-slate-400 flex items-center gap-1"><span class="ms text-[12px]">lock</span>Messages are end-to-end encrypted</div></div>');
+  c.scrollTop=c.scrollHeight;
+ };
+ var box=document.getElementById('chat-messages'),st=null;
+ box.addEventListener('pointerdown',function(e){var row=e.target.closest('.msg-row');if(!row||e.target.closest('button'))return;st={row:row,b:row.children[0],x:e.clientX,y:e.clientY,dx:0,on:false,fired:false,id:+row.dataset.mid}});
+ box.addEventListener('pointermove',function(e){
+  if(!st)return;var dx=e.clientX-st.x,dy=e.clientY-st.y;
+  if(!st.on){
+   if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){st=null;return}
+   if(dx>10&&dx>Math.abs(dy)){st.on=true;window.__swipe=1;st.b.style.transition='none';
+    st.ic=document.createElement('span');st.ic.className='ms absolute left-2 top-1/2 -translate-y-1/2 text-cyan-300 bg-white/10 rounded-full p-1.5 text-[18px]';st.ic.textContent='reply';st.ic.style.opacity=0;st.row.appendChild(st.ic)}
+  }
+  if(st&&st.on){st.dx=Math.max(0,Math.min(dx,84));st.b.style.transform='translateX('+st.dx+'px)';st.ic.style.opacity=Math.min(1,st.dx/56);st.ic.style.transform='translateY(-50%) scale('+(0.6+Math.min(0.4,st.dx/140))+')';
+   if(st.dx>=56&&!st.fired){st.fired=true;if(navigator.vibrate)navigator.vibrate(15)}}
+ });
+ function end(){
+  if(!st)return;
+  if(st.on){window.__noclick=Date.now();st.b.style.transition='transform .2s';st.b.style.transform='';if(st.ic)st.ic.remove();var go=st.dx>=56,id=st.id;window.__swipe=0;st=null;
+   if(go)swipeReply(id);
+   if(window.__pend){window.__pend=0;renderChatMessages()}
+   return}
+  st=null;
+ }
+ ['pointerup','pointercancel','pointerleave'].forEach(function(n){box.addEventListener(n,end)});
 })();
 </script>
 </body>

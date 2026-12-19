@@ -2,8 +2,13 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#060714" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#020606" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-title" content="ORBIT" />
+
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -25,13 +30,14 @@
         extend: {
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
+            cyan:{50:'#f0fdfa',100:'#ccfbf1',200:'#99f6e4',300:'#5eead4',400:'#2dd4bf',500:'#14b8a6',600:'#0d9488',700:'#0f766e',800:'#115e59',900:'#134e4a',950:'#042f2e'},emerald:{50:'#f0fdfa',100:'#ccfbf1',200:'#99f6e4',300:'#5eead4',400:'#2dd4bf',500:'#14b8a6',600:'#0d9488',700:'#0f766e',800:'#115e59',900:'#134e4a',950:'#042f2e'},teal:{50:'#f0fdfa',100:'#ccfbf1',200:'#99f6e4',300:'#5eead4',400:'#2dd4bf',500:'#14b8a6',600:'#0d9488',700:'#0f766e',800:'#115e59',900:'#134e4a',950:'#042f2e'},violet:{50:'#ccfbf1',100:'#99f6e4',200:'#5eead4',300:'#2dd4bf',400:'#14b8a6',500:'#0d9488',600:'#0f766e',700:'#115e59',800:'#134e4a',900:'#0b3b37',950:'#042f2e'},purple:{50:'#ccfbf1',100:'#99f6e4',200:'#5eead4',300:'#2dd4bf',400:'#14b8a6',500:'#0d9488',600:'#0f766e',700:'#115e59',800:'#134e4a',900:'#0b3b37',950:'#042f2e'},fuchsia:{50:'#ccfbf1',100:'#99f6e4',200:'#5eead4',300:'#2dd4bf',400:'#14b8a6',500:'#0d9488',600:'#0f766e',700:'#115e59',800:'#134e4a',900:'#0b3b37',950:'#042f2e'},indigo:{50:'#ccfbf1',100:'#99f6e4',200:'#5eead4',300:'#2dd4bf',400:'#14b8a6',500:'#0d9488',600:'#0f766e',700:'#115e59',800:'#134e4a',900:'#0b3b37',950:'#042f2e'},pink:{50:'#ccfbf1',100:'#99f6e4',200:'#5eead4',300:'#2dd4bf',400:'#14b8a6',500:'#0d9488',600:'#0f766e',700:'#115e59',800:'#134e4a',900:'#0b3b37',950:'#042f2e'},slate:{50:'#f4f9f8',100:'#e6f0ee',200:'#cddedb',300:'#a9c2be',400:'#86a39e',500:'#5f7c77',600:'#43605b',700:'#2e4440',800:'#1b2927',900:'#0e1716',950:'#050b0a'},
             orbit: {
-              bg: '#060714',
-              surface: '#0c1024',
-              panel: '#121833',
-              cyan: '#22d3ee',
-              violet: '#8b5cf6',
-              emerald: '#10b981',
+              bg: '#020606',
+              surface: '#081110',
+              panel: '#0d1a19',
+              cyan: '#2dd4bf',
+              violet: '#0d9488',
+              emerald: '#14b8a6',
             }
           }
         }
@@ -53,8 +59,8 @@
       height: 100%;
       width: 100%;
       font-family: 'Inter', system-ui, sans-serif;
-      background: radial-gradient(circle at 18% 12%, #131c42 0%, #060714 55%, #020309 100%);
-      color: #f1f5f9;
+      background: radial-gradient(circle at 18% 12%, #0b2624 0%, #020606 55%, #000000 100%);
+      color: #eef6f5;
       overflow: hidden;
     }
 
@@ -64,7 +70,7 @@
     #app-shell { height: 100dvh; width: 100%; max-width: 520px; }
     html, body { overscroll-behavior: none; touch-action: manipulation; }
     @media (max-width: 639px) { input, textarea { font-size: 16px !important; } }
-    @media (min-width: 640px) { body { background: #020309; } #app-shell { border-left: 1px solid rgba(255,255,255,.08); border-right: 1px solid rgba(255,255,255,.08); } }
+    @media (min-width: 640px) { body { background: #000000; } #app-shell { border-left: 1px solid rgba(255,255,255,.08); border-right: 1px solid rgba(255,255,255,.08); } }
 
     /* Safe Area helpers */
     .safe-top { padding-top: max(env(safe-area-inset-top), 8px); }
@@ -72,13 +78,13 @@
 
     /* Glassmorphic surfaces */
     .glass {
-      background: rgba(16, 22, 48, 0.58);
+      background: rgba(6,14,14, 0.58);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
     .glass-strong {
-      background: rgba(8, 11, 26, 0.90);
+      background: rgba(2,6,6, 0.90);
       backdrop-filter: blur(26px);
       -webkit-backdrop-filter: blur(26px);
       border: 1px solid rgba(255, 255, 255, 0.11);
@@ -91,7 +97,7 @@
     .orbit-ring {
       position: absolute;
       border-radius: 9999px;
-      border: 1px dashed rgba(34, 211, 238, 0.18);
+      border: 1px dashed rgba(45,212,191, 0.18);
       pointer-events: none;
       left: 50%;
       top: 50%;
@@ -169,7 +175,7 @@
 
     /* Status Ring */
     .status-ring-unviewed {
-      background: linear-gradient(135deg, #22d3ee, #8b5cf6, #10b981);
+      background: linear-gradient(135deg, #2dd4bf, #0d9488, #14b8a6);
     }
     .status-ring-viewed {
       background: rgba(148, 163, 184, 0.35);
@@ -177,7 +183,7 @@
 
     /* Toggle Switch */
     .toggle-checkbox:checked + .toggle-label {
-      background: linear-gradient(90deg, #06b6d4, #8b5cf6);
+      background: linear-gradient(90deg, #14b8a6, #0d9488);
     }
     .toggle-checkbox:checked ~ .dot {
       transform: translateX(20px);
@@ -189,7 +195,7 @@
     #app-shell.bz{filter:blur(22px)}
 
     @keyframes svp { from { width: 0 } to { width: 100% } }
-    #chat-messages { background: radial-gradient(520px 320px at 0% 0%, rgba(34,211,238,.08), transparent 65%), radial-gradient(520px 360px at 100% 100%, rgba(139,92,246,.10), transparent 65%); }
+    #chat-messages { background: radial-gradient(520px 320px at 0% 0%, rgba(45,212,191,.08), transparent 65%), radial-gradient(520px 360px at 100% 100%, rgba(13,148,136,.10), transparent 65%); }
     .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
     @keyframes tdot { 0%,60%,100% { transform: translateY(0); opacity: .45 } 30% { transform: translateY(-4px); opacity: 1 } }
@@ -199,7 +205,7 @@
     .glass, .glass-strong { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
     #bottom-nav { box-shadow: 0 -12px 30px rgba(0,0,0,.35); }
     .nav-btn { position: relative; }
-    .nav-btn.text-emerald-400::before { content:''; position:absolute; top:-9px; left:50%; width:24px; height:3px; margin-left:-12px; border-radius:0 0 5px 5px; background:linear-gradient(90deg,#34d399,#22d3ee); box-shadow:0 0 14px rgba(52,211,153,.8); }
+    .nav-btn.text-emerald-400::before { content:''; position:absolute; top:-9px; left:50%; width:24px; height:3px; margin-left:-12px; border-radius:0 0 5px 5px; background:linear-gradient(90deg,#2dd4bf,#2dd4bf); box-shadow:0 0 14px rgba(45,212,191,.8); }
     #toast { border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
     button { transition: transform .12s ease, background-color .15s ease; }
   </style>
@@ -235,7 +241,7 @@
       <!-- Header -->
       <div class="px-5 pt-1.5 pb-2.5 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-cyan-400 to-violet-500 flex items-center justify-center shadow-[0_0_16px_rgba(34,211,238,0.45)]">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-cyan-400 to-violet-500 flex items-center justify-center shadow-[0_0_16px_rgba(45,212,191,0.45)]">
             <span class="ms text-xs text-white">hub</span>
           </div>
           <div>
@@ -274,7 +280,7 @@
       <div id="chats-list" class="flex-1 overflow-y-auto px-3 pb-20 space-y-1 no-scrollbar"></div>
 
       <!-- Floating New Chat / Group Button -->
-      <button onclick="openNewChatModal()" class="absolute right-4 bottom-4 w-13 h-13 p-3.5 rounded-2xl bg-gradient-to-tr from-emerald-500 via-cyan-500 to-violet-500 text-white shadow-[0_6px_28px_rgba(34,211,238,0.45)] flex items-center justify-center active:scale-90 transition z-30">
+      <button onclick="openNewChatModal()" class="absolute right-4 bottom-4 w-13 h-13 p-3.5 rounded-2xl bg-gradient-to-tr from-emerald-500 via-cyan-500 to-violet-500 text-white shadow-[0_6px_28px_rgba(45,212,191,0.45)] flex items-center justify-center active:scale-90 transition z-30">
         <span class="ms text-lg">add</span>
       </button>
     </section>
@@ -307,11 +313,11 @@
       <!-- Orbital Universe -->
       <div class="relative flex-1 w-full overflow-hidden">
         <div class="orbit-ring w-[155px] h-[155px]"></div>
-        <div class="orbit-ring w-[265px] h-[265px]" style="border-color: rgba(139,92,246,0.2);"></div>
-        <div class="orbit-ring w-[370px] h-[370px]" style="border-color: rgba(16,185,129,0.14);"></div>
+        <div class="orbit-ring w-[265px] h-[265px]" style="border-color: rgba(13,148,136,0.2);"></div>
+        <div class="orbit-ring w-[370px] h-[370px]" style="border-color: rgba(20,184,166,0.14);"></div>
 
         <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none">
-          <div class="relative w-14 h-14 rounded-full bg-gradient-to-tr from-cyan-500 via-violet-500 to-emerald-400 p-[2px] shadow-[0_0_32px_rgba(34,211,238,0.5)]">
+          <div class="relative w-14 h-14 rounded-full bg-gradient-to-tr from-cyan-500 via-violet-500 to-emerald-400 p-[2px] shadow-[0_0_32px_rgba(45,212,191,0.5)]">
             <div class="w-full h-full rounded-full bg-orbit-bg flex items-center justify-center">
               <span class="text-xs font-extrabold tracking-wider text-cyan-200" id="orbit-user-initials">YOU</span>
             </div>
@@ -392,7 +398,7 @@
 
       <!-- Create Call Link Banner -->
       <button onclick="copyCallLink()" class="w-full glass rounded-2xl p-3.5 flex items-center gap-3.5 border border-emerald-400/25 hover:border-emerald-400/50 transition active:scale-[0.98] text-left">
-        <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shrink-0 shadow-[0_0_16px_rgba(16,185,129,0.35)]">
+        <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shrink-0 shadow-[0_0_16px_rgba(20,184,166,0.35)]">
           <span class="ms text-sm">link</span>
         </div>
         <div class="flex-1 min-w-0">
@@ -554,7 +560,7 @@
         <div class="glass rounded-3xl p-4 border border-emerald-400/25 space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-[0_0_16px_rgba(16,185,129,0.35)]">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-[0_0_16px_rgba(20,184,166,0.35)]">
                 <span class="ms text-sm">database</span>
               </div>
               <div>
@@ -593,7 +599,7 @@
 
           <!-- Primary Action Buttons -->
           <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <button id="backup-now-btn" onclick="startBackupNow()" class="py-2.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-xs font-bold text-white shadow-[0_4px_20px_rgba(16,185,129,0.35)] active:scale-95 transition flex items-center justify-center gap-1.5">
+            <button id="backup-now-btn" onclick="startBackupNow()" class="py-2.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-xs font-bold text-white shadow-[0_4px_20px_rgba(20,184,166,0.35)] active:scale-95 transition flex items-center justify-center gap-1.5">
               <span class="ms ">cloud_upload</span> Back Up Now
             </button>
             <button onclick="document.getElementById('restore-file-input').click()" class="py-2.5 px-3 rounded-2xl glass border border-cyan-400/35 text-xs font-bold text-cyan-200 active:scale-95 transition flex items-center justify-center gap-1.5">
@@ -782,7 +788,7 @@
             <input id="chat-input" type="text" placeholder="Message" autocomplete="off" enterkeyhint="send" class="flex-1 bg-transparent text-[14px] text-white placeholder-slate-400 focus:outline-none min-w-0 py-2" oninput="onComposerInput()" onkeydown="if(event.key==='Enter') sendMessage()" />
             <button onclick="openCapsuleModal()" title="Lock Capsule" class="w-9 h-9 rounded-full flex items-center justify-center text-amber-300 active:bg-white/10 shrink-0"><span class="ms text-[20px]">lock_clock</span></button>
           </div>
-          <button id="send-mic-btn" onclick="handleSendOrMic()" class="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-[0_0_14px_rgba(16,185,129,0.4)] active:scale-95 transition shrink-0">
+          <button id="send-mic-btn" onclick="handleSendOrMic()" class="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-[0_0_14px_rgba(20,184,166,0.4)] active:scale-95 transition shrink-0">
             <span id="send-mic-icon" class="ms text-[22px]">mic</span>
           </button>
         </div>
@@ -811,17 +817,17 @@
         </button>
       </div>
 
-      <div class="relative flex-1 mx-3 my-2 rounded-3xl overflow-hidden border border-violet-500/30 bg-[#050712]">
+      <div class="relative flex-1 mx-3 my-2 rounded-3xl overflow-hidden border border-violet-500/30 bg-[#000000]">
         <canvas id="doodle-canvas" class="w-full h-full touch-none cursor-crosshair block"></canvas>
         <div id="sticker-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
       </div>
 
       <div class="px-4 safe-bottom pt-1 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2 glass px-3 py-2 rounded-full">
-          <button onclick="setBrushColor('#22d3ee')" class="w-5 h-5 rounded-full bg-cyan-400 ring-2 ring-white/80 color-dot" data-color="#22d3ee"></button>
-          <button onclick="setBrushColor('#e879f9')" class="w-5 h-5 rounded-full bg-fuchsia-400 color-dot" data-color="#e879f9"></button>
+          <button onclick="setBrushColor('#2dd4bf')" class="w-5 h-5 rounded-full bg-cyan-400 ring-2 ring-white/80 color-dot" data-color="#2dd4bf"></button>
+          <button onclick="setBrushColor('#2dd4bf')" class="w-5 h-5 rounded-full bg-fuchsia-400 color-dot" data-color="#2dd4bf"></button>
           <button onclick="setBrushColor('#fbbf24')" class="w-5 h-5 rounded-full bg-amber-400 color-dot" data-color="#fbbf24"></button>
-          <button onclick="setBrushColor('#10b981')" class="w-5 h-5 rounded-full bg-emerald-400 color-dot" data-color="#10b981"></button>
+          <button onclick="setBrushColor('#14b8a6')" class="w-5 h-5 rounded-full bg-emerald-400 color-dot" data-color="#14b8a6"></button>
         </div>
         <div class="flex items-center gap-1.5 glass px-2.5 py-1.5 rounded-full">
           <button onclick="dropSticker('☕')" class="text-base">☕</button>
@@ -895,7 +901,7 @@
     <!-- ========================================================= -->
     <!-- OVERLAY: LIVE VOICE / VIDEO CALL                          -->
     <!-- ========================================================= -->
-    <div id="call-overlay" class="hidden absolute inset-0 z-[65] bg-gradient-to-b from-[#0d1533] via-orbit-bg to-black flex flex-col items-center justify-between safe-top safe-bottom px-6 py-10">
+    <div id="call-overlay" class="hidden absolute inset-0 z-[65] bg-gradient-to-b from-[#0a1816] via-orbit-bg to-black flex flex-col items-center justify-between safe-top safe-bottom px-6 py-10">
       <div class="text-center space-y-1">
         <p id="call-type-label" class="text-[11px] uppercase tracking-widest text-cyan-300 font-semibold">Encrypted Audio Call</p>
         <h2 id="call-name" class="text-2xl font-extrabold text-white">Zayn</h2>
@@ -904,7 +910,7 @@
 
       <div class="relative flex items-center justify-center">
         <div class="w-36 h-36 rounded-full border border-cyan-400/30 absolute" style="animation: pulseRing 2.2s infinite;"></div>
-        <div id="call-avatar" class="w-28 h-28 rounded-full bg-gradient-to-tr from-cyan-400 to-violet-500 flex items-center justify-center text-4xl font-extrabold text-white shadow-[0_0_50px_rgba(34,211,238,0.4)]">Z</div>
+        <div id="call-avatar" class="w-28 h-28 rounded-full bg-gradient-to-tr from-cyan-400 to-violet-500 flex items-center justify-center text-4xl font-extrabold text-white shadow-[0_0_50px_rgba(45,212,191,0.4)]">Z</div>
       </div>
 
       <div class="w-full flex items-center justify-around">
@@ -991,7 +997,7 @@
     <div id="auth-screen" class="absolute inset-0 z-[75] bg-orbit-bg overflow-y-auto no-scrollbar flex flex-col justify-center px-6">
       <div class="w-full space-y-4 py-8">
         <div class="flex flex-col items-center gap-2">
-          <div class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-cyan-400 to-violet-500 flex items-center justify-center shadow-[0_0_32px_rgba(34,211,238,0.5)]"><span class="ms text-3xl text-white">hub</span></div>
+          <div class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-cyan-400 to-violet-500 flex items-center justify-center shadow-[0_0_32px_rgba(45,212,191,0.5)]"><span class="ms text-3xl text-white">hub</span></div>
           <h1 class="text-2xl font-extrabold tracking-wide text-white">ORBIT</h1>
           <p id="auth-sub" class="text-[11px] text-slate-400 text-center">Connecting…</p>
         </div>
@@ -1198,7 +1204,7 @@
       state.contacts.unshift({
         id, name, initials: name.slice(0, 2).toUpperCase(), sync: 80, pinned: false, muted: false, unread: 0,
         favorite: false, isGroup: false, locked: false, online: true, lastSeen: 'Online', time: 'Now',
-        preview: 'Encrypted chat created', color: 'from-cyan-400 to-emerald-400', ring: 'rgba(34,211,238,0.45)',
+        preview: 'Encrypted chat created', color: 'from-cyan-400 to-emerald-400', ring: 'rgba(45,212,191,0.45)',
         x: 50, y: 78, size: 50, floatClass: 'bubble-float-1', category: ['active'], status: 'New'
       });
       state.messages[id] = [];
@@ -1667,7 +1673,7 @@
     /* ============================================================
        SILENT ROOM DOODLE CANVAS
        ============================================================ */
-    let canvas, ctx, isDrawing = false, brushColor = '#22d3ee';
+    let canvas, ctx, isDrawing = false, brushColor = '#2dd4bf';
     function initDoodleCanvas() {
       canvas = document.getElementById('doodle-canvas');
       ctx = canvas.getContext('2d');
@@ -3683,7 +3689,7 @@ const clk=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':
 const hhmm=t=>new Date(t).toDateString()===new Date().toDateString()?clk(t):new Date(t).toLocaleDateString([],{day:'numeric',month:'short'});
 const cidOf=u=>[me,u].sort().join('__');
 const GR=['from-amber-400 to-pink-500','from-cyan-400 to-violet-500','from-emerald-400 to-cyan-500','from-fuchsia-400 to-purple-600','from-sky-400 to-indigo-500'];
-const RG=['rgba(251,191,36,0.5)','rgba(34,211,238,0.5)','rgba(16,185,129,0.45)','rgba(232,121,249,0.4)','rgba(56,189,248,0.35)'];
+const RG=['rgba(251,191,36,0.5)','rgba(45,212,191,0.5)','rgba(20,184,166,0.45)','rgba(232,121,249,0.4)','rgba(45,212,191,0.35)'];
 const SL=[[50,24],[24,58],[78,56],[20,28],[78,22],[50,80],[30,82],[72,80]];
 
 /* ---- crypto ---- */
@@ -4156,10 +4162,10 @@ renderChatMessages=function(){
   if(m.type==='sys'){box.insertAdjacentHTML('beforeend',`<div class="flex justify-center my-1.5"><span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] text-slate-300 flex items-center gap-1"><span class="ms text-[13px] ${/Missed/.test(m.raw)?'text-rose-400':'text-cyan-300'}">${/Missed/.test(m.raw)?'call_missed':'call'}</span>${m.text}<span class="text-slate-500">${m.time}</span></span></div>`);return}
   const grouped=prev&&prev.sender===m.sender&&prev.type!=='sys',first=!grouped;
   const wrap=document.createElement('div');wrap.className=`msg-row flex flex-col ${mine?'items-end':'items-start'} ${grouped?'mt-0.5':'mt-2.5'}`;wrap.dataset.mid=m.id;
-  const skin=mine?'bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 text-white shadow-[0_4px_14px_rgba(16,185,129,0.22)]':'bg-white/[0.08] border border-white/10 text-slate-100 backdrop-blur-sm';
+  const skin=mine?'bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 text-white shadow-[0_4px_14px_rgba(20,184,166,0.22)]':'bg-white/[0.08] border border-white/10 text-slate-100 backdrop-blur-sm';
   const tail=first?(mine?'rounded-tr-[5px]':'rounded-tl-[5px]'):'';
   const ticks=mine?(state.readReceipts&&m.read?'<span class="ms text-[13px] text-cyan-200">done_all</span>':'<span class="ms text-[13px] opacity-80">done</span>'):'';
-  const meta=`<span class="inline-flex items-center gap-0.5 text-[10px] opacity-80 whitespace-nowrap">${m.starred?'<span class="ms text-[11px] text-amber-300">star</span>':''}${m.time}${m.burn?`<span class="text-orange-200 ml-0.5">🔥${m.burnLeft}s</span>`:''}${ticks}</span>`;
+  const meta=`<span class="inline-flex items-center gap-0.5 text-[10px] opacity-80 whitespace-nowrap">${m.starred?'<span class="ms text-[11px] text-amber-300">star</span>':''}${m.time}${m.burn?`<span class="text-orange-200 ml-1 inline-flex items-center"><span class="ms text-[13px]">local_fire_department</span>${m.burnLeft}s</span>`:''}${ticks}</span>`;
   const rx=(m.reactions&&m.reactions.length)?`<div class="flex gap-1 -mt-2 z-10 px-2">${m.reactions.map(r=>`<span class="text-[12px] bg-orbit-surface rounded-full px-1.5 py-0.5 border border-white/15 shadow">${r}</span>`).join('')}</div>`:'';
   const more=`<button onclick="event.stopPropagation();openReactionPicker(${m.id})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/45 text-white flex items-center justify-center"><span class="ms text-[16px]">more_horiz</span></button>`;
   const q=m.replyTo?`<div class="mb-1 px-2 py-1 rounded-lg ${mine?'bg-black/20':'bg-white/5'} border-l-[3px] border-cyan-300 text-[11px] opacity-90 line-clamp-2">${m.replyTo}</div>`:'';
@@ -4178,7 +4184,7 @@ renderChatMessages=function(){
   }else if(m.type==='capsule'){
    body=`<div onclick="showToast('Locked capsule 🔒')" class="cursor-pointer max-w-[84%] rounded-[18px] p-3 bg-gradient-to-br from-amber-500/20 to-pink-600/20 border border-amber-400/40"><div class="text-xs font-bold text-amber-300 flex items-center gap-1"><span class="ms text-[16px]">lock_clock</span>Locked Capsule</div><p class="text-[11px] text-amber-100 mt-1">${m.trigger}</p><div class="text-[10px] text-slate-400 text-right mt-1">${m.time}</div></div>`;
   }else{
-   body=`<div onclick="openReactionPicker(${m.id})" onpointerdown="this.classList.add('revealed')" onpointerup="this.classList.remove('revealed')" onpointerleave="this.classList.remove('revealed')" class="cursor-pointer max-w-[80%] rounded-[18px] ${tail} px-3 pt-1.5 pb-1 text-[14px] leading-snug ${skin} ${blur}">${fw}${q}<p class="whitespace-pre-wrap break-words">${m.text}</p><div class="flex justify-end -mt-0.5">${meta}</div></div>`;
+   body=`<div onclick="openReactionPicker(${m.id})" onpointerdown="this.classList.add('revealed')" onpointerup="this.classList.remove('revealed')" onpointerleave="this.classList.remove('revealed')" class="cursor-pointer max-w-[80%] rounded-[18px] ${tail} px-3 pt-1.5 pb-1 text-[14px] leading-snug ${skin} ${blur}">${fw}${q}<div class="flex items-end justify-between gap-2.5"><p class="whitespace-pre-wrap break-words min-w-0">${lk(m.text)}</p><span class="shrink-0 pb-px">${meta}</span></div></div>`;
   }
   wrap.innerHTML=body+rx;box.appendChild(wrap);
  });
@@ -4220,8 +4226,8 @@ function ring(on){
  try{const ctx=new (window.AudioContext||window.webkitAudioContext)(),beep=()=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=on==='in'?520:440;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.1,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.6);o.start();o.stop(ctx.currentTime+.6);if(on==='in'&&navigator.vibrate)navigator.vibrate([300,200,300])};beep();RINGER={ctx,iv:setInterval(beep,2000)}}catch(e){}
 }
 function callEl(){
- let o=$$('call2');if(o)return o;o=document.createElement('div');o.id='call2';o.className='hidden absolute inset-0 z-[85] bg-gradient-to-b from-[#0d1533] via-orbit-bg to-black flex flex-col';
- o.innerHTML='<video id="c-remote" autoplay playsinline class="hidden absolute inset-0 w-full h-full object-cover"></video><div class="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/70 pointer-events-none"></div><div class="relative z-10 safe-top px-6 pt-8 text-center"><p id="c-label" class="text-[11px] uppercase tracking-widest text-cyan-300 font-semibold flex items-center justify-center gap-1"><span class="ms text-[14px]">lock</span><span></span></p><h2 id="c-name" class="text-2xl font-extrabold text-white mt-1"></h2><p id="c-status" class="text-sm text-emerald-300 mt-0.5"></p></div><div id="c-av" class="relative z-10 flex-1 flex items-center justify-center"><div class="absolute w-40 h-40 rounded-full border border-cyan-400/30" style="animation:pulseRing 2.2s infinite"></div><div id="c-avatar" class="w-28 h-28 rounded-full bg-gradient-to-tr from-cyan-400 to-violet-500 flex items-center justify-center text-4xl font-extrabold text-white shadow-[0_0_50px_rgba(34,211,238,0.4)]"></div></div><video id="c-local" muted autoplay playsinline class="hidden absolute z-20 right-4 top-28 w-24 h-36 rounded-2xl object-cover border border-white/30 shadow-xl"></video><div id="c-ctrls" class="relative z-10 safe-bottom pb-8 px-8 flex items-center justify-around"></div>';
+ let o=$$('call2');if(o)return o;o=document.createElement('div');o.id='call2';o.className='hidden absolute inset-0 z-[85] bg-gradient-to-b from-[#0a1816] via-orbit-bg to-black flex flex-col';
+ o.innerHTML='<video id="c-remote" autoplay playsinline class="hidden absolute inset-0 w-full h-full object-cover"></video><div class="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/70 pointer-events-none"></div><div class="relative z-10 safe-top px-6 pt-8 text-center"><p id="c-label" class="text-[11px] uppercase tracking-widest text-cyan-300 font-semibold flex items-center justify-center gap-1"><span class="ms text-[14px]">lock</span><span></span></p><h2 id="c-name" class="text-2xl font-extrabold text-white mt-1"></h2><p id="c-status" class="text-sm text-emerald-300 mt-0.5"></p></div><div id="c-av" class="relative z-10 flex-1 flex items-center justify-center"><div class="absolute w-40 h-40 rounded-full border border-cyan-400/30" style="animation:pulseRing 2.2s infinite"></div><div id="c-avatar" class="w-28 h-28 rounded-full bg-gradient-to-tr from-cyan-400 to-violet-500 flex items-center justify-center text-4xl font-extrabold text-white shadow-[0_0_50px_rgba(45,212,191,0.4)]"></div></div><video id="c-local" muted autoplay playsinline class="hidden absolute z-20 right-4 top-28 w-24 h-36 rounded-2xl object-cover border border-white/30 shadow-xl"></video><div id="c-ctrls" class="relative z-10 safe-bottom pb-8 px-8 flex items-center justify-around"></div>';
  $$('app-shell').appendChild(o);return o;
 }
 function callCtrls(mode){
@@ -4416,7 +4422,7 @@ renderChatsList=function(){
  list.forEach(c=>{
   const row=document.createElement('button'),ty=typOn(c.id);row.onclick=()=>openContactChat(c.id);
   row.className='w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-white/5 active:bg-white/10 active:scale-[0.99] transition text-left';
-  row.innerHTML=`<div class="relative w-[52px] h-[52px] rounded-full p-[2px] bg-gradient-to-tr ${c.color} shrink-0 ${c.unread>0?'shadow-[0_0_14px_rgba(52,211,153,0.35)]':''}"><div class="w-full h-full rounded-full bg-orbit-surface flex items-center justify-center font-bold text-[15px] text-white">${c.initials}</div>${c.online?'<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-[2.5px] border-orbit-bg"></span>':''}</div>
+  row.innerHTML=`<div class="relative w-[52px] h-[52px] rounded-full p-[2px] bg-gradient-to-tr ${c.color} shrink-0 ${c.unread>0?'shadow-[0_0_14px_rgba(45,212,191,0.35)]':''}"><div class="w-full h-full rounded-full bg-orbit-surface flex items-center justify-center font-bold text-[15px] text-white">${c.initials}</div>${c.online?'<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-[2.5px] border-orbit-bg"></span>':''}</div>
   <div class="flex-1 min-w-0"><div class="flex items-center justify-between gap-2"><span class="text-[15px] ${c.unread>0?'font-extrabold':'font-semibold'} text-white truncate flex items-center gap-1.5">${c.name}${c.locked?'<span class="ms text-[12px] text-amber-400">lock</span>':''}</span><span class="text-[11px] ${c.unread>0?'text-emerald-400 font-semibold':'text-slate-500'} shrink-0">${c.time}</span></div>
   <div class="flex items-center justify-between gap-2 mt-0.5"><p class="text-[13px] ${ty?'text-emerald-300 font-medium':c.unread>0?'text-slate-200':'text-slate-400'} truncate flex items-center gap-1">${ty?'typing'+typDots():`${c.lastMine?(state.readReceipts&&c.lastRead?'<span class="ms text-cyan-400 text-[14px]">done_all</span>':'<span class="ms text-slate-500 text-[14px]">done</span>'):''}${c.preview}`}</p>
   <div class="flex items-center gap-1.5 shrink-0">${c.muted?'<span class="ms text-[12px] text-slate-500">volume_off</span>':''}${c.pinned?'<span class="ms text-[12px] text-cyan-400/80 rotate-45">push_pin</span>':''}${c.unread>0?'<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 text-orbit-bg font-extrabold text-[11px] flex items-center justify-center">'+c.unread+'</span>':''}</div></div></div>`;
@@ -4470,7 +4476,7 @@ function lockEl(){let o=$$('lock2');if(!o){o=document.createElement('div');o.id=
 function lockDraw(){
  const c=LK(),o=lockEl(),n=c?c.n:4;
  const key=(k,ic)=>`<button onclick="lkKey('${k}')" class="w-[68px] h-[68px] rounded-full ${ic?'':'bg-white/8 border border-white/10'} text-2xl font-semibold text-white active:bg-white/20 flex items-center justify-center">${ic?`<span class="ms text-[26px] ${ic==='backspace'?'text-slate-300':'text-cyan-300'}">${ic}</span>`:k}</button>`;
- o.innerHTML=`<div class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-cyan-400 to-violet-500 flex items-center justify-center shadow-[0_0_32px_rgba(34,211,238,0.45)]"><span class="ms text-[34px] text-white">lock</span></div><h2 class="text-lg font-extrabold text-white mt-4">ORBIT is locked</h2><p class="text-xs text-slate-400 mt-1">Enter your PIN to continue</p><div id="lk-dots" class="flex gap-3 mt-6 mb-8">${Array.from({length:n},(_,i)=>`<i class="w-3.5 h-3.5 rounded-full border-2 border-cyan-300 ${i<LKB.length?'bg-cyan-300':''}"></i>`).join('')}</div><div class="grid grid-cols-3 gap-x-6 gap-y-4">${['1','2','3','4','5','6','7','8','9'].map(k=>key(k)).join('')}${c&&c.cred?key('bio','fingerprint'):'<span></span>'}${key('0')}${key('del','backspace')}</div>`;
+ o.innerHTML=`<div class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-cyan-400 to-violet-500 flex items-center justify-center shadow-[0_0_32px_rgba(45,212,191,0.45)]"><span class="ms text-[34px] text-white">lock</span></div><h2 class="text-lg font-extrabold text-white mt-4">ORBIT is locked</h2><p class="text-xs text-slate-400 mt-1">Enter your PIN to continue</p><div id="lk-dots" class="flex gap-3 mt-6 mb-8">${Array.from({length:n},(_,i)=>`<i class="w-3.5 h-3.5 rounded-full border-2 border-cyan-300 ${i<LKB.length?'bg-cyan-300':''}"></i>`).join('')}</div><div class="grid grid-cols-3 gap-x-6 gap-y-4">${['1','2','3','4','5','6','7','8','9'].map(k=>key(k)).join('')}${c&&c.cred?key('bio','fingerprint'):'<span></span>'}${key('0')}${key('del','backspace')}</div>`;
 }
 function lockShow(){if(!me||!LK())return;LKB='';LKF=0;lockDraw();lockEl().classList.remove('hidden');if(LK().cred)bioUnlock()}
 async function bioUnlock(){const c=LK();if(!c||!c.cred)return;try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub(c.cred)}],userVerification:'required',timeout:60000}});lockEl().classList.add('hidden')}catch(e){}}
@@ -4550,6 +4556,496 @@ function syncPrivacyUI(){
  $$('bak-e2e-toggle').checked=true;$$('bak-e2e-panel').classList.remove('hidden');
 }
 (function(){const _en=enterApp;enterApp=function(){_en();syncPrivacyUI();watchTyping();setTimeout(()=>{if(LK())lockShow()},50)};const _lo=logout;logout=function(){typSet(false);clearInterval(TYPW);TYPU&&TYPU();TYPU=null;TYP={};const o=$$('lock2');if(o)o.classList.add('hidden');_lo()}})();
+</script>
+<style id="orbit-v2">
+/* ===== ORBIT v2: fonts, polish, typing, badge, notifications ===== */
+html{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:'cv11','ss03','calt'}
+body{letter-spacing:-.006em}
+h1,h2,h3{letter-spacing:-.02em;font-weight:800}
+.tnum,time{font-variant-numeric:tabular-nums}
+input,textarea,button{font-family:inherit}
+html:not(.fonts-ok) .ms{color:transparent!important;width:1em;overflow:hidden;text-indent:-9999px}
+::selection{background:rgba(45,212,191,.35)}
+button{transition:transform .14s ease,background-color .2s ease,opacity .2s ease}
+button:active{transform:scale(.96)}
+:focus-visible{outline:2px solid rgba(45,212,191,.7);outline-offset:2px}
+.glass{box-shadow:0 8px 28px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)}
+.glass-strong{box-shadow:0 10px 36px -12px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.07)}
+#toast>div{border-radius:16px!important;box-shadow:0 12px 34px -10px rgba(0,0,0,.75)!important}
+#chat-messages .msg-row>div{box-shadow:0 4px 14px -8px rgba(0,0,0,.6)}
+/* modern typing indicator */
+#typing-b>div{padding:10px 15px!important;gap:5px!important;border-radius:20px 20px 20px 6px!important;background:linear-gradient(135deg,rgba(45,212,191,.16),rgba(13,148,136,.2))!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 8px 24px -10px rgba(45,212,191,.55),inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(14px)}
+#typing-b>div::after{content:'typing';margin-left:6px;font-size:11px;font-weight:600;letter-spacing:.03em;color:rgba(226,232,240,.8)}
+#typing-b .tdot{width:7px!important;height:7px!important;background:linear-gradient(135deg,#2dd4bf,#5eead4)!important;animation:tWave 1.3s infinite cubic-bezier(.45,0,.55,1)}
+@keyframes tWave{0%,60%,100%{transform:translateY(0) scale(.8);opacity:.5}30%{transform:translateY(-5px) scale(1.15);opacity:1}}
+/* verified badge */
+.vb{display:inline-block;vertical-align:-3px;margin-left:4px;filter:drop-shadow(0 2px 4px rgba(29,123,255,.55))}
+.vb-av{position:absolute;right:-3px;bottom:-3px;z-index:5;line-height:0}
+/* notification banner */
+#nb{position:absolute;left:10px;right:10px;top:max(env(safe-area-inset-top),10px);z-index:96;display:flex;gap:12px;align-items:center;padding:11px 13px;border-radius:20px;background:rgba(6,14,14,.92);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 44px -14px rgba(0,0,0,.85);transform:translateY(-130%);transition:transform .38s cubic-bezier(.2,.9,.25,1.1)}
+#nb.on{transform:translateY(0)}
+#nb .av{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#2dd4bf,#0d9488);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:none}
+#nb b{display:block;font-size:13.5px;color:#fff}
+#nb span.t{display:block;font-size:12.5px;color:#c3d6d2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nb i{margin-left:auto;font-style:normal;font-size:10px;color:#2dd4bf;font-weight:700;letter-spacing:.08em}
+#pv-cover{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 30% 20%,#0b2624,#020606 70%);display:none;align-items:center;justify-content:center}
+#pv-cover.on{display:flex}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="vbG" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#7fd0ff"/><stop offset=".45" stop-color="#1e86ff"/><stop offset="1" stop-color="#0a45c8"/></radialGradient>
+<linearGradient id="vbH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs></svg>
+<script id="orbit-v2-js">
+/* ===== ORBIT v2 JS ===== */
+(function(){
+const ICON='icon-192.png';
+/* fonts: hide icon ligature text until Material Symbols is ready */
+(function(){const ok=()=>document.documentElement.classList.add('fonts-ok');
+ try{Promise.race([document.fonts.load('24px "Material Symbols Outlined"'),new Promise(r=>setTimeout(r,3000))]).then(ok,ok)}catch(e){ok()}})();
+
+/* glossy 3D verified badge */
+let pts='';for(let i=0;i<24;i++){const a=i*Math.PI/12-Math.PI/2,r=i%2?41:47;pts+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}
+const VB=(s=18,c='vb')=>`<span class="${c}" style="width:${s}px;height:${s}px"><svg viewBox="0 0 100 100" width="${s}" height="${s}"><path d="${pts}Z" fill="url(#vbG)" stroke="#1566e8" stroke-width="4" stroke-linejoin="round"/><path d="${pts}Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-linejoin="round" transform="translate(0 -1)"/><ellipse cx="42" cy="27" rx="27" ry="15" fill="url(#vbH)"/><path d="M30 52l13 13 27-29" fill="none" stroke="rgba(0,40,130,.45)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 2.5)"/><path d="M30 52l13 13 27-29" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+window.VB=VB;
+const OWNER='khizar1';let V={},VW=0;
+const isVer=u=>u===OWNER||!!V[u];
+function badges(){
+ if(!me||!P[me])return;const av=$$('orbit-user-initials'),box=av&&av.parentElement;
+ if(box){const o=box.querySelector('.vb-av'),v=isVer(me)&&!P[me].ao;if(v&&!o){box.style.position='relative';box.insertAdjacentHTML('beforeend',VB(22,'vb vb-av'))}else if(!v&&o)o.remove()}
+ const sl=$$('chat-status-line'),nm=sl&&sl.previousElementSibling,u=state.activeContactId;
+ if(nm){const o=nm.querySelector('.vb'),v=u&&isVer(u);if(v&&!o)nm.insertAdjacentHTML('beforeend',VB(15));else if(!v&&o)o.remove()}
+}
+function watchV(){if(VW||!db)return;VW=1;db.doc('meta/bans').onSnapshot(x=>{B=x.exists?(x.data().ids||{}):{};if(me&&me!==OWNER&&B[me]){showToast('Your account is suspended');setTimeout(()=>{try{logout()}catch(e){}},1400)}},()=>{});db.doc('meta/announce').onSnapshot(x=>{const d=x.exists&&x.data();if(d&&d.t&&lsGet('orbit_ann','')!==String(d.id)){lsSet('orbit_ann',String(d.id));if(d.id>T0-864e5)banner({id:null,name:'📢 ORBIT',initials:'📢'},d.t)}},()=>{});db.doc('meta/verified').onSnapshot(s=>{V=s.exists?(s.data().ids||{}):{};badges();renderChatsList();if($$('adm')&&!$$('adm').classList.contains('hidden'))admDraw()},()=>{})}
+const _rcl=renderChatsList;renderChatsList=function(){const sv=[];state.contacts.forEach(c=>{if(isVer(c.id)){sv.push([c,c.name]);c.name+=VB(14)}});try{_rcl()}finally{sv.forEach(([c,n])=>{c.name=n})}};
+/* ---- owner admin panel ---- */
+let B={},ADM={f:'all',q:'',users:[],ok:0};
+const idc=x=>String(x).replace(/[^a-z0-9_.-]/gi,'');
+async function metaSet(doc,u,on){const r=await db.doc('meta/'+doc).get(),ids=r.exists?Object.assign({},r.data().ids||{}):{};ids[u]=on;await db.doc('meta/'+doc).set({ids});return ids}
+async function vSet(u,on,kind){
+ kind=kind||'verified';u=(u||'').trim().toLowerCase().replace(/^@/,'');
+ if(me!==OWNER)return showToast('Owner only');if(!u)return showToast('Enter a User ID');if(u===OWNER)return showToast('Owner cannot be changed');
+ try{if(on){const x=await db.doc('profiles/'+u).get();if(!x.exists)return showToast('No user with ID “'+u+'”')}
+  const ids=await metaSet(kind==='ban'?'bans':'verified',u,on);if(kind==='ban')B=ids;else V=ids;
+  badges();renderChatsList();closeSheet();admDraw();showToast(kind==='ban'?(on?'@'+u+' suspended':'@'+u+' restored'):(on?'Badge given to @'+u:'Badge removed from @'+u))}
+ catch(e){showToast('Could not save · check Firestore rules')}
+}
+window.vSet=vSet;
+async function admLoad(){try{const s=await db.collection('profiles').limit(500).get();ADM.users=s.docs.map(d=>Object.assign({id:d.id},d.data()));ADM.ok=1}catch(e){ADM.ok=-1}admDraw()}
+const ago=t=>{if(!t)return 'never';const d=Date.now()-t;return d<12e4?'online':d<36e5?Math.floor(d/6e4)+'m ago':d<864e5?Math.floor(d/36e5)+'h ago':Math.floor(d/864e5)+'d ago'};
+function admUser(u){
+ const x=ADM.users.find(y=>y.id===u)||{id:u},v=isVer(u),bn=!!B[u],id=idc(u);
+ sheet(`<div class="flex items-center gap-3"><div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 to-violet-500 flex items-center justify-center font-extrabold text-white">${esc((ini(x.rn||x.name||u)||u[0]||'?').slice(0,2))}</div><div class="min-w-0"><p class="text-sm font-bold text-white flex items-center truncate">${esc(x.rn||x.name||u)}${v?VB(15):''}</p><p class="text-[11px] text-slate-400">@${esc(u)} · ${esc(x.city||'No city')} · ${ago(x.seen)}</p></div></div>
+ <div class="flex gap-1.5 flex-wrap my-3">${v?'<span class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-bold">VERIFIED</span>':''}${bn?'<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold">SUSPENDED</span>':''}${x.disc?'<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">DISCOVERABLE</span>':''}${x.hs?'<span class="px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 text-[10px] font-bold">GHOST</span>':''}${x.ao?'<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">ALIAS</span>':''}</div>`
+ +(u===OWNER?'<p class="text-[11px] text-slate-400">This is the owner account. It is always verified and cannot be suspended.</p>':sbtn(`vSet('${id}',${!v},'verified')`,v?'remove_moderator':'verified',v?'Remove verified badge':'Give verified badge','bg-sky-600 text-white')+sbtn(`vSet('${id}',${!bn},'ban')`,bn?'lock_open':'block',bn?'Restore account':'Suspend account',bn?'bg-emerald-600 text-white':'bg-rose-600 text-white'))+sbtn('closeSheet()','close','Close'));
+}
+window.admUser=admUser;
+window.admF=f=>{ADM.f=f;admDraw()};
+window.admQ=q=>{ADM.q=q.trim().toLowerCase();admList()};
+function admList(){
+ const now=Date.now(),us=ADM.users.filter(u=>{
+  if(ADM.f==='verified'&&!isVer(u.id))return false;if(ADM.f==='banned'&&!B[u.id])return false;if(ADM.f==='online'&&!(u.seen&&now-u.seen<12e4))return false;
+  const q=ADM.q;return!q||u.id.includes(q)||String(u.rn||u.name||'').toLowerCase().includes(q)||String(u.city||'').toLowerCase().includes(q)}).sort((a,b)=>(b.seen||0)-(a.seen||0));
+ const el=$$('adm-list');if(!el)return;
+ el.innerHTML=us.length?us.map(u=>`<button data-u="${esc(u.id)}" onclick="admUser(this.dataset.u)" class="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-2xl hover:bg-white/5 active:bg-white/10 text-left"><div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500/30 to-violet-500/30 border border-white/10 flex items-center justify-center font-bold text-white text-sm shrink-0">${esc((ini(u.rn||u.name||u.id)||u.id[0]).slice(0,2))}${u.seen&&now-u.seen<12e4?'<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-orbit-bg"></span>':''}</div><div class="flex-1 min-w-0"><p class="text-[13.5px] font-semibold text-white flex items-center truncate">${esc(u.rn||u.name||u.id)}${isVer(u.id)?VB(14):''}${B[u.id]?'<span class="ml-1.5 px-1.5 rounded bg-rose-500/20 text-rose-300 text-[9px] font-bold">SUSPENDED</span>':''}</p><p class="text-[11px] text-slate-400 truncate">@${esc(u.id)}${u.city?' · '+esc(u.city):''} · ${ago(u.seen)}</p></div><span class="ms text-slate-500 text-[18px]">chevron_right</span></button>`).join(''):'<p class="text-center text-xs text-slate-500 py-8">No users match.</p>';
+}
+function admDraw(){
+ let o=$$('adm');if(!o){o=document.createElement('div');o.id='adm';o.className='hidden absolute inset-0 z-[93] bg-orbit-bg flex flex-col';$$('app-shell').appendChild(o)}
+ const now=Date.now(),us=ADM.users,on=us.filter(u=>u.seen&&now-u.seen<12e4).length,d1=us.filter(u=>u.seen&&now-u.seen<864e5).length,vc=Object.keys(V).filter(k=>V[k]).length+1,bc=Object.keys(B).filter(k=>B[k]).length;
+ const st=(ic,n,l,c)=>`<div class="glass rounded-2xl p-3.5"><div class="flex items-center justify-between"><span class="ms text-[20px] ${c}">${ic}</span><span class="text-xl font-extrabold text-white tnum">${n}</span></div><p class="text-[11px] text-slate-400 mt-1.5">${l}</p></div>`;
+ const chip=(f,l)=>`<button onclick="admF('${f}')" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap ${ADM.f===f?'bg-gradient-to-r from-cyan-400 to-violet-500 text-white':'glass text-slate-300'}">${l}</button>`;
+ const keep=$$('adm-in')?$$('adm-in').value:'',kq=$$('adm-q')?$$('adm-q').value:ADM.q,ka=$$('adm-ann')?$$('adm-ann').value:'';
+ o.innerHTML=`<div class="safe-top px-4 pb-3 flex items-center gap-3 border-b border-white/10 glass-strong"><button onclick="$$('adm').classList.add('hidden')" class="w-9 h-9 rounded-full glass flex items-center justify-center"><span class="ms">arrow_back</span></button><div class="flex-1"><p class="text-[15px] font-extrabold text-white flex items-center">Admin Panel ${VB(16)}</p><p class="text-[11px] text-cyan-300">Signed in as owner · @${OWNER}</p></div><button onclick="admLoad()" class="w-9 h-9 rounded-full glass flex items-center justify-center"><span class="ms text-[19px]">refresh</span></button></div>
+ <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4">
+ ${ADM.ok===-1?'<div class="rounded-2xl bg-rose-500/15 border border-rose-400/30 p-3 text-[11px] text-rose-200">Could not load users. Check that your Firestore rules are published.</div>':''}
+ <div class="grid grid-cols-2 gap-3">${st('groups',us.length||'–','Total users','text-cyan-300')}${st('bolt',ADM.ok?on:'–','Online now','text-emerald-300')}${st('schedule',ADM.ok?d1:'–','Active in 24h','text-violet-300')}${st('verified',vc,'Verified',' text-sky-300')}</div>
+ ${bc?`<div class="rounded-2xl bg-rose-500/10 border border-rose-400/20 px-3.5 py-2.5 text-[11px] text-rose-200 flex items-center gap-2"><span class="ms text-[16px]">block</span>${bc} suspended account${bc>1?'s':''}</div>`:''}
+ <div class="glass rounded-2xl p-4"><p class="text-xs font-bold text-white">Quick verify</p><p class="text-[11px] text-slate-400 mb-3">Give the blue badge to any User ID.</p><div class="flex gap-2"><input id="adm-in" value="${esc(keep)}" placeholder="User ID, e.g. ali123" autocapitalize="off" class="flex-1 min-w-0 bg-orbit-surface border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none"><button onclick="vSet($$('adm-in').value,true)" class="px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 text-white text-xs font-bold">Verify</button></div></div>
+ <div class="glass rounded-2xl p-4"><p class="text-xs font-bold text-white flex items-center gap-1.5"><span class="ms text-[16px] text-amber-300">campaign</span>Announcement</p><p class="text-[11px] text-slate-400 mb-3">Shown once to every user as a banner.</p><textarea id="adm-ann" rows="2" maxlength="160" placeholder="Write a short message…" class="w-full bg-orbit-surface border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none resize-none">${esc(ka)}</textarea><button onclick="admAnn()" class="mt-2 w-full py-2.5 rounded-xl bg-amber-500/90 text-orbit-bg text-xs font-extrabold">Send to everyone</button></div>
+ <div><div class="flex items-center justify-between mb-2"><p class="text-xs font-bold text-white">Users</p><p class="text-[11px] text-slate-500">${us.length} loaded</p></div>
+ <input id="adm-q" value="${esc(kq)}" oninput="admQ(this.value)" placeholder="Search name, ID or city" class="w-full bg-orbit-surface border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none mb-2.5">
+ <div class="flex gap-2 overflow-x-auto no-scrollbar mb-2">${chip('all','All')}${chip('online','Online')}${chip('verified','Verified')}${chip('banned','Suspended')}</div>
+ <div id="adm-list" class="glass rounded-2xl p-1.5"></div></div></div>`;
+ admList();
+}
+window.admAnn=async()=>{const t=$$('adm-ann').value.trim();if(!t)return showToast('Write a message first');try{await db.doc('meta/announce').set({t,id:Date.now(),by:OWNER});$$('adm-ann').value='';showToast('Announcement sent')}catch(e){showToast('Could not send · check Firestore rules')}};
+window.admLoad=admLoad;
+window.admOpen=()=>{if(me!==OWNER)return;admDraw();$$('adm').classList.remove('hidden');admLoad()};
+
+/* ---- notifications ---- */
+const NP={on:lsGet('orbit_notif','1')==='1',pv:lsGet('orbit_nprev','1')==='1',sn:lsGet('orbit_nsnd','1')==='1'};
+const seenN={};let AC=null;
+function ding(){if(!NP.sn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[880,1320].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(.12,t+i*.09+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.09+.3);o.connect(g);g.connect(AC.destination);o.start(t+i*.09);o.stop(t+i*.09+.32)})}catch(e){}}
+let NBT=0;
+function banner(c,body){
+ let b=$$('nb');if(!b){b=document.createElement('div');b.id='nb';$$('app-shell').appendChild(b)}
+ b.innerHTML=`<div class="av">${esc(c.initials||'')}</div><div style="min-width:0"><b>${esc(c.name)}</b><span class="t">${esc(body)}</span></div><i>NOW</i>`;
+ b.onclick=()=>{b.classList.remove('on');if(c.id)openContactChat(c.id)};requestAnimationFrame(()=>b.classList.add('on'));
+ clearTimeout(NBT);NBT=setTimeout(()=>b.classList.remove('on'),4800);
+}
+async function swShow(t,b,id){try{const r=await navigator.serviceWorker.getRegistration(),o={body:b,icon:ICON,badge:ICON,tag:'orbit-'+id,renotify:true,data:{id},vibrate:[80,40,80]};if(r)r.showNotification(t,o);else new Notification(t,o)}catch(e){}}
+function fire(c,d){
+ const body=NP.pv?previewOf(d.pl):'New message',name=NP.pv?c.name:'ORBIT';
+ ding();if(navigator.vibrate)navigator.vibrate([60,40,60]);
+ if(document.hidden){if(window.Notification&&Notification.permission==='granted')swShow(name,body,d.o)}else banner(c,body);
+}
+function setBadge(n){
+ try{n>0?navigator.setAppBadge&&navigator.setAppBadge(n):navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}
+ document.title=(n>0?'('+n+') ':'')+'ORBIT — Next-Gen Messenger';
+ try{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,64,64);g.addColorStop(0,'#2dd4bf');g.addColorStop(1,'#0d9488');x.fillStyle=g;x.beginPath();x.roundRect(2,2,60,60,16);x.fill();x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.ellipse(32,32,22,10,-.5,0,7);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(32,32,7,0,7);x.fill();
+  if(n>0){x.fillStyle='#ef4444';x.beginPath();x.arc(48,16,14,0,7);x.fill();x.fillStyle='#fff';x.font='bold 18px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n>9?'9+':n,48,17)}
+  let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.href=c.toDataURL()}catch(e){}
+}
+function notifyNew(){
+ let total=0;
+ inbox.forEach(d=>{const c=cmap[d.o];if(!c)return;const mine=d.lf===me;if(!mine&&d.t>(readAt[d.o]||0))total++;
+  if(mine||d.t<=(seenN[d.o]||0))return;seenN[d.o]=d.t;if(d.t<=T0)return;
+  const open=state.currentScreen==='chat'&&state.activeContactId===d.o&&!document.hidden;
+  if(open||c.muted||!NP.on)return;fire(c,d)});
+ setBadge(total);
+}
+const _rb=rebuild;rebuild=function(){_rb();try{notifyNew()}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me){let n=0;inbox.forEach(d=>{if(d.lf!==me&&d.t>(readAt[d.o]||0))n++});setBadge(n)}});
+if('serviceWorker' in navigator){if(location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{const id=e.data&&e.data.open;if(id&&cmap[id])openContactChat(id)})}
+
+/* ---- app-switcher privacy cover ---- */
+function cover(on){let o=$$('pv-cover');if(!o){o=document.createElement('div');o.id='pv-cover';o.innerHTML='<div style="text-align:center"><div style="width:72px;height:72px;margin:0 auto;border-radius:22px;background:linear-gradient(135deg,#2dd4bf,#0d9488);box-shadow:0 0 40px rgba(45,212,191,.5)"></div><p style="color:#8aa5a0;font-size:12px;margin-top:14px;letter-spacing:.2em;font-weight:700">ORBIT</p></div>';document.body.appendChild(o)}o.classList.toggle('on',on)}
+const CV=()=>lsGet('orbit_cover','1')==='1';
+document.addEventListener('visibilitychange',()=>{if(me&&CV())cover(document.hidden)});
+addEventListener('pagehide',()=>{if(me&&CV())cover(true)});addEventListener('pageshow',()=>cover(false));
+
+/* ---- install ---- */
+let DIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+async function installApp(){
+ if(standalone())return showToast('ORBIT is already installed');
+ if(DIP){DIP.prompt();try{await DIP.userChoice}catch(e){}DIP=null;return}
+ if(/iphone|ipad|ipod/i.test(navigator.userAgent))return sheet('<h3 class="text-sm font-bold text-cyan-300">Install ORBIT</h3><p class="text-[12px] text-slate-300 leading-relaxed">Safari mein <b>Share</b> button dabayen, phir <b>Add to Home Screen</b> chunein. Iske baad ORBIT app ki tarah khulega.</p>'+sbtn('closeSheet()','check','Got it'));
+ showToast('Browser menu → Install app / Add to Home screen');
+}
+window.installApp=installApp;
+
+/* ---- settings rows (cloned from existing privacy rows) ---- */
+function mkRow(after,id,icon,t,s,on,fn){
+ if($$(id))return $$(id).closest('.justify-between');
+ const r=after.cloneNode(true),ps=r.querySelectorAll('p'),i=r.querySelector('input');
+ r.querySelector('.ms').textContent=icon;ps[0].textContent=t;ps[1].textContent=s;
+ if(i){i.id=id;i.removeAttribute('onchange');i.checked=on;i.onchange=()=>fn(i)}
+ after.after(r);return r;
+}
+const _sp=syncPrivacyUI;
+syncPrivacyUI=function(){
+ _sp();watchV();badges();
+ const lk=privRow('App Lock (PIN & Biometrics)');if(!lk)return;
+ let r=mkRow(lk,'np-on','notifications','Message Notifications','Banner, sound and phone alerts for new messages',NP.on,async i=>{
+  if(i.checked&&window.Notification&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
+  if(i.checked&&window.Notification&&Notification.permission==='denied')showToast('In-app alerts ON · enable system alerts in browser settings');else showToast(i.checked?'Notifications ON':'Notifications OFF');
+  NP.on=i.checked;lsSet('orbit_notif',i.checked?'1':'0')});
+ r=mkRow(r,'np-pv','visibility','Show Message Preview','Turn off to show only “New message”',NP.pv,i=>{NP.pv=i.checked;lsSet('orbit_nprev',i.checked?'1':'0');showToast(i.checked?'Previews ON':'Previews hidden')});
+ r=mkRow(r,'np-sn','volume_up','Notification Sound','Soft chime when a message arrives',NP.sn,i=>{NP.sn=i.checked;lsSet('orbit_nsnd',i.checked?'1':'0');if(i.checked)ding();showToast(i.checked?'Sound ON':'Sound OFF')});
+ r=mkRow(r,'np-cv','blur_on','Hide App in App Switcher','Blurs ORBIT when you switch apps or minimise',CV(),i=>{lsSet('orbit_cover',i.checked?'1':'0');showToast(i.checked?'App switcher privacy ON':'App switcher privacy OFF')});
+ if(!$$('np-inst')){const x=r.cloneNode(true);x.querySelector('.ms').textContent='install_mobile';const ps=x.querySelectorAll('p');ps[0].textContent='Install ORBIT App';ps[1].textContent='Add to home screen · opens full screen';const lb=x.querySelector('label');lb.outerHTML='<button id="np-inst" onclick="installApp()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 text-white text-[11px] font-bold shrink-0">Install</button>';r.after(x)}
+ if(me===OWNER&&!$$('np-adm')){const ins=$$('np-inst').closest('.justify-between'),x=ins.cloneNode(true);x.querySelector('.ms').textContent='admin_panel_settings';const ps=x.querySelectorAll('p');ps[0].textContent='Admin Panel';ps[1].textContent='Users, badges, suspensions, announcements';const bt=x.querySelector('button');bt.id='np-adm';bt.textContent='Open';bt.setAttribute('onclick','admOpen()');ins.after(x)}
+};
+
+/* ---- contact profile view (tap chat header) ---- */
+const _fav=()=>{try{return JSON.parse(lsGet('orbit_fav_'+me,'[]'))}catch(e){return[]}},_mut=()=>{try{return JSON.parse(lsGet('orbit_mut_'+me,'[]'))}catch(e){return[]}};
+function cpOpen(){
+ const u=state.activeContactId;if(!u||!P[u])return;const p=P[u],c=cmap[u]||{},ms=state.messages[u]||[],bl=(P[me].bl||[]).includes(u),mu=_mut().includes(u),fv=_fav().includes(u),on=c.online;
+ const n=t=>ms.filter(m=>m.type===t).length,row=(ic,t,v)=>`<div class="flex items-center gap-3 px-4 py-3 border-t border-white/5"><span class="ms text-[19px] text-cyan-300">${ic}</span><div class="min-w-0 flex-1"><p class="text-[11px] text-slate-400">${t}</p><p class="text-[13.5px] text-white font-medium break-words">${v}</p></div></div>`;
+ const act=(ic,l,fn,hot)=>`<button onclick="${fn}" class="flex-1 flex flex-col items-center gap-1.5 py-3 rounded-2xl ${hot?'bg-gradient-to-b from-cyan-400/25 to-violet-500/20 border border-cyan-300/40':'glass'} active:scale-95"><span class="ms text-[22px] ${hot?'text-cyan-200':'text-slate-200'}">${ic}</span><span class="text-[10.5px] font-semibold text-slate-200">${l}</span></button>`;
+ let o=$$('cp');if(!o){o=document.createElement('div');o.id='cp';o.className='hidden absolute inset-0 z-[91] bg-orbit-bg flex flex-col';$$('app-shell').appendChild(o)}
+ o.innerHTML=`<div class="safe-top px-3 pb-2 flex items-center gap-2 shrink-0"><button onclick="$$('cp').classList.add('hidden')" class="w-9 h-9 rounded-full glass flex items-center justify-center"><span class="ms">arrow_back</span></button><p class="text-sm font-bold text-white">Contact info</p></div>
+ <div class="flex-1 overflow-y-auto no-scrollbar pb-8"><div class="relative px-4 pt-6 pb-5 text-center" style="background:radial-gradient(ellipse at 50% 0%,rgba(45,212,191,.28),transparent 70%)">
+ <div class="relative inline-block"><div class="w-28 h-28 rounded-full p-[3px] bg-gradient-to-tr ${c.color||'from-cyan-400 to-violet-500'} shadow-[0_0_44px_rgba(45,212,191,.35)]"><div class="w-full h-full rounded-full bg-orbit-surface flex items-center justify-center text-4xl font-extrabold text-white">${esc(c.initials||ini(p.name)||'?')}</div></div>${on?'<span class="absolute bottom-2 right-2 w-4 h-4 rounded-full bg-emerald-400 border-[3px] border-orbit-bg"></span>':''}</div>
+ <h2 class="text-xl font-extrabold text-white mt-3 flex items-center justify-center">${esc(p.name||u)}${isVer(u)?VB(20):''}</h2><p class="text-xs text-cyan-300 mt-0.5">@${esc(u)}</p><p class="text-[11px] text-slate-400 mt-1">${esc(c.lastSeen||'')}</p></div>
+ <div class="px-4 flex gap-2.5">${act('chat','Message',"$$('cp').classList.add('hidden')",1)}${act(mu?'volume_off':'notifications','Mute',"cpMute()")}${act(fv?'star':'star_outline','Favorite',"cpFav()")}${act('verified_user','Safety',"showSafety()")}</div>
+ <div class="mx-4 mt-4 glass rounded-2xl overflow-hidden">${row('info','About',esc(p.about||'Hey there! I am using ORBIT.'))}${p.disc&&p.city?row('location_on','City',esc(p.city)):''}${row('alternate_email','User ID','@'+esc(u))}${row('lock','Encryption','End-to-end encrypted chat')}</div>
+ ${window.cpTools?cpTools(u):''}<div class="mx-4 mt-4 glass rounded-2xl overflow-hidden"><div class="px-4 py-3 flex items-center justify-between"><p class="text-xs font-bold text-white">Shared in this chat</p><p class="text-[11px] text-slate-400 tnum">${ms.filter(m=>m.type!=='sys').length} messages</p></div><div class="grid grid-cols-4 gap-2 px-3 pb-3 text-center">${[['image','Photos',n('image')],['videocam','Videos',n('video')],['mic','Voice',n('voice')],['description','Files',n('file')]].map(x=>`<div class="rounded-xl bg-white/5 py-2.5"><span class="ms text-[18px] text-cyan-300">${x[0]}</span><p class="text-sm font-bold text-white tnum">${x[2]}</p><p class="text-[10px] text-slate-400">${x[1]}</p></div>`).join('')}</div></div>
+ <div class="mx-4 mt-4"><button onclick="cpBlock()" class="w-full py-3 rounded-2xl ${bl?'bg-teal-600/30 text-teal-200':'bg-rose-500/15 text-rose-300'} font-bold text-sm flex items-center justify-center gap-2"><span class="ms text-[18px]">${bl?'lock_open':'block'}</span>${bl?'Unblock':'Block'} ${esc(p.name||u)}</button></div></div>`;
+ o.classList.remove('hidden');
+}
+const _tog=(k,u)=>{const a=k==='f'?_fav():_mut(),i=a.indexOf(u);i<0?a.push(u):a.splice(i,1);lsSet('orbit_'+(k==='f'?'fav_':'mut_')+me,JSON.stringify(a));return i<0};
+window.cpOpen=cpOpen;
+window.cpMute=()=>{const u=state.activeContactId,on=_tog('m',u);if(cmap[u])cmap[u].muted=on;showToast(on?'Muted · no alerts from this chat':'Unmuted');renderChatsList();cpOpen()};
+window.cpFav=()=>{const u=state.activeContactId,on=_tog('f',u);if(cmap[u])cmap[u].favorite=on;showToast(on?'Added to favorites':'Removed from favorites');renderChatsList();cpOpen()};
+window.cpBlock=()=>{const u=state.activeContactId,bl=(P[me].bl||[]).includes(u);setBlock(u,!bl);showToast(bl?'Unblocked':'Blocked · they can no longer reach you');cpOpen()};
+{const w=$$('chat-avatar-wrap');[w,w&&w.nextElementSibling].forEach(e=>{if(e){e.style.cursor='pointer';e.addEventListener('click',cpOpen)}})}
+const _rb2=rebuild;rebuild=function(){const M=_mut(),F=_fav(),ap=()=>Object.values(cmap).forEach(c=>{c.muted=M.includes(c.id);c.favorite=F.includes(c.id)});ap();_rb2();ap();renderChatsList()};
+const _oc=openContactChat;openContactChat=async function(id){await _oc(id);badges()};
+const _sw=switchScreen;switchScreen=function(n){_sw(n);if(n==='profile'||n==='privacy')badges()};
+})();
+</script>
+
+<style id="orbit-teal">
+:root{--teal:#2dd4bf;--teal-d:#0d9488}
+html,body{background:radial-gradient(circle at 18% 10%,#0b2624 0%,#030909 52%,#000 100%)}
+.glass{background:rgba(8,16,16,.62)}
+.glass-strong{background:rgba(3,8,8,.92)}
+.bg-orbit-bg{background-color:#020606}
+input::placeholder,textarea::placeholder{color:#5f7c77}
+</style>
+<style id="orbit-chatui">
+/* ===== chat UI: Material Symbols Outlined everywhere, aligned layout ===== */
+.ms{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-size:22px;width:1em;height:1em;text-align:center;overflow:hidden;flex:none;vertical-align:middle}
+.ms.text-xs{font-size:20px!important}.ms.text-sm{font-size:20px!important}
+span.ms[class*="text-["]{width:1em}
+/* header */
+#screen-chat>div:first-child{padding-left:10px;padding-right:10px;padding-bottom:10px;min-height:60px;align-items:center}
+#screen-chat>div:first-child>div:first-child{gap:10px;flex:1;min-width:0}
+#screen-chat>div:first-child button{width:40px!important;height:40px!important;flex:none}
+#screen-chat>div:first-child>div:last-child{gap:6px;flex:none}
+#screen-chat>div:first-child>div:last-child button{color:#5eead4!important}
+#screen-chat #chat-avatar-wrap{width:42px;height:42px}
+#screen-chat #chat-name{font-size:15.5px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center}
+#screen-chat #chat-status-line{font-size:11.5px;margin-top:2px;line-height:1.2;color:#5eead4}
+/* quick-toggle strip */
+#screen-chat>div:nth-child(2){padding:8px 12px;gap:8px}
+#screen-chat>div:nth-child(2) button{height:32px;padding:0 12px;font-size:12px;font-weight:600;gap:6px;border-radius:999px;flex:none}
+#screen-chat>div:nth-child(2) button .ms{font-size:17px}
+#screen-chat>div:nth-child(2) button:not([onclick*="triggerHeartbeat"]) .ms{color:#5eead4!important}
+/* feed */
+#chat-messages{padding:14px 12px 10px}
+#chat-messages .msg-row>div:not(.flex){font-size:15px;line-height:1.38}
+#chat-messages .msg-row{max-width:100%}
+#chat-messages .msg-row>div[class*="rounded-[18px]"]{border-radius:20px}
+#chat-messages .msg-row .ms{vertical-align:middle}
+/* reply / recording bars */
+#reply-bar{margin:0 12px 6px;padding:10px 12px}
+#reply-bar button{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:999px}
+#recording-banner{margin:0 12px 8px}
+/* composer */
+#screen-chat>div:last-child{padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 8px)}
+#screen-chat>div:last-child>.flex{align-items:center;gap:8px}
+#screen-chat>div:last-child>.flex>div{min-height:48px;border-radius:26px;padding:0 4px;gap:2px}
+#screen-chat>div:last-child>.flex>div button{width:42px;height:42px}
+#screen-chat>div:last-child>.flex>div button .ms{font-size:23px}
+#screen-chat>div:last-child>.flex>div button:last-child{color:#5eead4!important}
+#chat-input{font-size:16px!important;padding:12px 4px!important;line-height:1.3}
+#send-mic-btn{width:48px!important;height:48px!important;flex:none}
+#send-mic-btn .ms{font-size:24px!important}
+/* reaction picker actions */
+#reaction-picker .ms{font-size:22px!important}
+</style>
+<style id="orbit-mobile">
+/* ===== ORBIT mobile layout system (8pt grid, 44px touch targets) ===== */
+html{font-size:15.5px;-webkit-text-size-adjust:100%}
+*{-webkit-touch-callout:none}
+button,[onclick],label{touch-action:manipulation}
+.no-scrollbar{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#toast{top:calc(max(env(safe-area-inset-top),8px) + 10px)}
+#toast>div{height:40px;font-size:13px;padding:0 16px}
+/* page headers */
+#screen-chats>div:first-child,#screen-orbits>div:first-child{padding:8px 16px 12px;min-height:60px}
+#screen-chats>div:first-child h1{font-size:22px;letter-spacing:.02em}
+#screen-chats>div:first-child p{font-size:11.5px}
+#screen-chats>div:first-child>div:first-child{gap:12px}
+#screen-chats>div:first-child>div:first-child>div:first-child{width:40px;height:40px;border-radius:14px}
+#screen-chats>div:first-child>div:last-child{gap:8px}
+#screen-chats>div:first-child button{width:42px;height:42px;color:#5eead4}
+#screen-chats>div:first-child button .ms,#screen-orbits>div:first-child button .ms{font-size:22px!important}
+#screen-orbits h2,#screen-updates h2,#screen-calls h2,#screen-privacy h2{font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+#screen-orbits h2+p,#screen-updates h2+p,#screen-calls h2+p,#screen-privacy h2+p{font-size:12.5px;margin-top:3px}
+#screen-updates>div:first-child,#screen-calls>div:first-child,#screen-privacy>div:first-child{align-items:center;min-height:52px;padding:4px 0}
+/* search + filters */
+#screen-chats>div:nth-child(2){padding:0 16px 10px}
+#screen-chats>div:nth-child(2)>div{height:46px;padding:0 14px;border-radius:16px;gap:10px}
+#screen-chats>div:nth-child(2) .ms{font-size:22px!important}
+#screen-chats>div:nth-child(3){padding:0 16px 12px;gap:8px}
+.cfilter-pill{height:34px;padding:0 15px!important;font-size:12.5px!important;display:inline-flex;align-items:center;flex:none}
+.cfilter-pill .ms{font-size:14px!important;margin-right:4px!important}
+/* list + FAB */
+#chats-list{padding:0 8px 96px!important}
+#chats-list>button{min-height:68px;padding:10px 12px!important;gap:14px!important;border-radius:18px}
+#screen-chats>button.absolute{width:58px;height:58px;padding:0;right:18px;bottom:18px;border-radius:20px}
+#screen-chats>button.absolute .ms{font-size:28px!important}
+/* scroll screens */
+#screen-updates,#screen-calls,#screen-privacy{padding:8px 16px calc(20px + env(safe-area-inset-bottom,0px))!important}
+#screen-privacy>.glass,#screen-updates>.glass,#screen-calls>.glass{border-radius:20px}
+#screen-privacy .justify-between{align-items:center;gap:14px}
+#screen-privacy .justify-between>div:first-child{min-width:0;flex:1}
+#screen-privacy .justify-between p:first-child{font-size:14px;font-weight:600;line-height:1.25}
+#screen-privacy .justify-between p+p{font-size:12px;line-height:1.3;margin-top:2px}
+#screen-privacy label.inline-block{flex:none}
+#screen-privacy .justify-between .ms{font-size:22px}
+/* bottom navigation */
+#bottom-nav{padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 6px);justify-content:space-between;gap:2px}
+#bottom-nav .nav-btn{flex:1;min-width:0!important;gap:3px;padding:2px 0;align-items:center}
+#bottom-nav .nav-btn .ms{font-size:24px!important;width:60px;height:32px;line-height:32px;border-radius:16px;transition:background .2s,color .2s}
+#bottom-nav .nav-btn.text-emerald-400 .ms{background:rgba(45,212,191,.18)}
+#bottom-nav .nav-btn span:last-child{font-size:11px!important;letter-spacing:.01em}
+/* sheets & overlays */
+#sheet-modal{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
+#sheet-body{border-radius:26px;max-height:86dvh;overflow-y:auto;padding:22px 18px 18px}
+#sheet-body::before{content:'';display:block;width:40px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);margin:-10px auto 10px}
+#sheet-body button{min-height:46px}
+#auth-screen input{height:52px;border-radius:16px}
+#auth-go{height:52px;border-radius:16px}
+@media (max-width:360px){html{font-size:14.5px}#bottom-nav .nav-btn .ms{width:52px}}
+</style>
+<style id="orbit-credit">
+.ob-credit{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 0 6px;text-align:center}
+.ob-credit i{display:block;width:28px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#2dd4bf,transparent);opacity:.7}
+.ob-credit p{margin:0;font-size:11.5px;letter-spacing:.04em;color:#6f8b86;font-weight:500}
+.ob-credit b{color:#5eead4;font-weight:700;letter-spacing:.05em}
+.ob-credit span.v{font-size:10px;letter-spacing:.14em;color:#43605b;text-transform:uppercase}
+</style>
+<script id="orbit-credit-js">
+(function(){var h='<div class="ob-credit"><i></i><p>ORBIT by <b>Muhammad Khizar</b></p><span class="v">Private &middot; Encrypted &middot; v2</span></div>';
+function put(el){if(el&&!el.querySelector(':scope>.ob-credit'))el.insertAdjacentHTML('beforeend',h)}
+put(document.querySelector('#auth-screen>div'));put(document.getElementById('screen-privacy'))})();
+</script>
+<style id="orbit-chatfix">
+/* chat layout fixes (verified by rendering at 390x844) */
+#screen-chat>div:first-child{border-width:0 0 1px!important;border-radius:0!important}
+#bottom-nav{border-width:1px 0 0 0!important;border-radius:0!important}
+#screen-chat .safe-bottom{width:100%;max-width:100%;position:relative}
+#screen-chat .safe-bottom>.flex{width:100%;min-width:0}
+#screen-chat .safe-bottom>.flex>div{min-width:0!important;flex:1 1 0%}
+#chat-input{min-width:0!important;width:0;flex:1 1 0%}
+#send-mic-btn{flex:0 0 48px!important}
+#screen-chat #chat-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#screen-chat #chat-name .vb{display:inline-block;vertical-align:-3px}
+#screen-chat>div:first-child>div:last-child{gap:2px!important}
+#screen-chat>div:first-child>div:last-child button{width:38px!important;height:38px!important;background:transparent!important;border:0!important}
+#screen-chat>div:first-child>div:first-child{gap:8px!important}
+#screen-chat #chat-status-line{font-size:12px}
+</style>
+<style id="orbit-v3">
+/* ===== ORBIT v3 ===== */
+.nav-btn{position:relative}
+.nbadge{position:absolute;top:-1px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #020606}
+#ob-act{padding:0 16px 10px}
+#ob-act p{font-size:11px;font-weight:700;letter-spacing:.08em;color:#6f8b86;text-transform:uppercase;margin:0 0 8px}
+#ob-act .row{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none}
+#ob-act .row::-webkit-scrollbar{display:none}
+#ob-act button{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:56px}
+#ob-act .av{position:relative;width:52px;height:52px;border-radius:50%;padding:2px}
+#ob-act .av>div{width:100%;height:100%;border-radius:50%;background:#081110;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px}
+#ob-act .av i{position:absolute;right:0;bottom:1px;width:13px;height:13px;border-radius:50%;background:#2dd4bf;border:2.5px solid #020606}
+#ob-act span{font-size:11px;color:#a9c2be;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* scroll to bottom */
+#sfab{position:absolute;right:14px;bottom:calc(100% + 10px);width:42px;height:42px;border-radius:50%;background:rgba(6,16,16,.94);border:1px solid rgba(45,212,191,.4);color:#5eead4;display:none;align-items:center;justify-content:center;box-shadow:0 8px 24px -6px rgba(0,0,0,.8);z-index:20}
+#sfab.on{display:flex}
+#sfab b{position:absolute;top:-8px;right:-4px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#14b8a6;color:#021;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center}
+#sfab b.on{display:flex}
+/* emoji panel */
+#emo{position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);height:268px;border-radius:22px;background:#050c0c;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 44px -10px #000;display:none;flex-direction:column;z-index:25;overflow:hidden}
+#emo.on{display:flex}
+#emo .tabs{display:flex;gap:2px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.07)}
+#emo .tabs button{flex:1;height:36px;border-radius:12px;color:#86a39e}
+#emo .tabs button.a{background:rgba(45,212,191,.16);color:#5eead4}
+#emo .grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px;align-content:start}
+#emo .grid button{height:38px;font-size:24px;line-height:1;border-radius:10px}
+#emo .grid button:active{background:rgba(255,255,255,.1)}
+/* in-chat search */
+#cs{display:none;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(3,8,8,.9);flex:none}
+#cs.on{display:flex}
+#cs .f{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:14px;background:#081110;border:1px solid rgba(255,255,255,.12)}
+#cs input{flex:1;min-width:0;background:transparent;color:#fff;outline:none;font-size:16px}
+#cs small{font-size:12px;color:#86a39e;white-space:nowrap}
+#cs button{width:36px;height:36px;border-radius:50%;color:#5eead4;flex:none}
+.cs-hit>div{outline:2px solid rgba(45,212,191,.35);outline-offset:2px}
+.cs-cur>div{outline:2px solid #2dd4bf!important;outline-offset:2px;box-shadow:0 0 22px rgba(45,212,191,.5)!important}
+/* wallpapers + text size */
+#screen-chat[data-ts="s"]{--ct:13.5px}#screen-chat[data-ts="m"]{--ct:15px}#screen-chat[data-ts="l"]{--ct:17px}
+#chat-messages .msg-row>div:not(.flex){font-size:var(--ct,15px)!important}
+#screen-chat[data-wp="black"] #chat-messages{background:#000}
+#screen-chat[data-wp="dots"] #chat-messages{background:radial-gradient(rgba(45,212,191,.17) 1.2px,transparent 1.5px) 0 0/22px 22px,#020808}
+#screen-chat[data-wp="waves"] #chat-messages{background:repeating-linear-gradient(135deg,rgba(45,212,191,.055) 0 2px,transparent 2px 20px),#020909}
+#screen-chat[data-wp="teal"] #chat-messages{background:linear-gradient(165deg,#07403b,#031413 55%,#010605)}
+.wp-sw{height:84px;border-radius:16px;border:2px solid transparent;position:relative;overflow:hidden}
+.wp-sw.a{border-color:#2dd4bf}
+.wp-sw span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 4px #000}
+.seg{display:flex;gap:6px}.seg button{flex:1;height:44px;border-radius:14px;background:rgba(255,255,255,.06);color:#c3d6d2;font-weight:700}.seg button.a{background:linear-gradient(90deg,#2dd4bf,#0d9488);color:#03211e}
+#chat-messages a{overflow-wrap:anywhere;word-break:normal}
+</style>
+<script id="orbit-v3-js">
+(function(){
+const LS=k=>{try{return JSON.parse(lsGet('orbit_'+k+'_'+me,'[]'))}catch(e){return[]}};
+const TG=(k,u)=>{const a=LS(k),i=a.indexOf(u);i<0?a.push(u):a.splice(i,1);lsSet('orbit_'+k+'_'+me,JSON.stringify(a));return i<0};
+window.lk=t=>String(t||'').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 text-cyan-200" onclick="event.stopPropagation()">$1</a>');
+
+/* ---- flags applied on every rebuild + nav badge ---- */
+function flags(){const P1=LS('pin'),A=LS('arc');Object.values(cmap).forEach(c=>{c.pinned=P1.includes(c.id);c.arch=A.includes(c.id)})}
+function navBadge(){const n=(state.contacts||[]).reduce((a,c)=>a+(c.unread>0&&!c.muted&&!c.arch?c.unread:0),0),b=document.querySelector('.nav-btn[data-nav="chats"]');if(!b)return;let x=b.querySelector('.nbadge');if(n>0){if(!x){x=document.createElement('b');x.className='nbadge';b.appendChild(x)}x.textContent=n>99?'99+':n}else if(x)x.remove()}
+window.navBadge=navBadge;
+const _rb=rebuild;rebuild=function(){flags();_rb();navBadge()};
+
+/* ---- chat list: archive filter, active strip ---- */
+function pills(){const p=document.querySelector('.cfilter-pill');if(!p)return;const bar=p.parentElement,n=LS('arc').length;let a=bar.querySelector('[data-cfilter="archived"]');
+ if(!a){a=document.createElement('button');a.dataset.cfilter='archived';a.className='cfilter-pill glass text-slate-300 whitespace-nowrap';a.onclick=()=>{state.chatFilter='archived';document.querySelectorAll('.cfilter-pill').forEach(x=>{const on=x.dataset.cfilter==='archived';x.className=on?'cfilter-pill px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 whitespace-nowrap transition':'cfilter-pill px-3.5 py-1.5 rounded-full text-[11px] font-medium glass text-slate-300 whitespace-nowrap transition'});renderChatsList()};bar.appendChild(a)}
+ a.textContent='Archived'+(n?' · '+n:'')}
+function strip(){const list=$$('chats-list');if(!list)return;let s=$$('ob-act');if(!s){s=document.createElement('div');s.id='ob-act';list.parentElement.insertBefore(s,list)}
+ const A=LS('arc'),on=(state.contacts||[]).filter(c=>c.online&&!A.includes(c.id)&&c.id!==me).slice(0,12);
+ if(!on.length||state.chatFilter==='archived'||($$('chat-search')||{}).value){s.style.display='none';return}s.style.display='';
+ s.innerHTML='<p>Active now</p><div class="row">'+on.map(c=>`<button data-u="${c.id}" onclick="openContactChat(this.dataset.u)"><div class="av bg-gradient-to-tr ${c.color||'from-cyan-400 to-violet-500'}"><div>${c.initials||''}</div><i></i></div><span>${(c.rawName||c.name||'').split(' ')[0]}</span></button>`).join('')+'</div>'}
+const _rcl=renderChatsList;renderChatsList=function(){const all=state.contacts,A=LS('arc');state.contacts=all.filter(c=>state.chatFilter==='archived'?A.includes(c.id):!A.includes(c.id));try{_rcl()}finally{state.contacts=all}pills();strip();navBadge()};
+
+/* ---- profile chat tools ---- */
+window.cpTools=u=>{const p=LS('pin').includes(u),a=LS('arc').includes(u),t=(ic,l,fn,on)=>`<button onclick="${fn}" class="w-full flex items-center gap-3 px-4 py-3.5 border-t border-white/5 text-left active:bg-white/5"><span class="ms text-[22px] text-cyan-300">${ic}</span><span class="flex-1 text-[14px] text-white font-medium">${l}</span>${on===undefined?'<span class="ms text-[20px] text-slate-500">chevron_right</span>':`<span class="text-[11px] font-bold ${on?'text-cyan-300':'text-slate-500'}">${on?'ON':'OFF'}</span>`}</button>`;
+ return `<div class="mx-4 mt-4 glass rounded-2xl overflow-hidden" style="padding:0">${t('search','Search in chat',"cpSearch()")}${t('push_pin','Pin chat',"cpPin()",p)}${t('archive','Archive chat',"cpArc()",a)}${t('download','Export chat (.txt)',"cpExport()")}</div>`};
+window.cpPin=()=>{const u=state.activeContactId,on=TG('pin',u);if(cmap[u])cmap[u].pinned=on;showToast(on?'Chat pinned to top':'Chat unpinned');renderChatsList();cpOpen()};
+window.cpArc=()=>{const u=state.activeContactId,on=TG('arc',u);if(cmap[u])cmap[u].arch=on;showToast(on?'Chat archived':'Chat restored');renderChatsList();cpOpen()};
+window.cpExport=()=>{const u=state.activeContactId,ms=(state.messages[u]||[]).filter(m=>m.type!=='sys'),nm=(P[u]&&P[u].name)||u;
+ if(!ms.length)return showToast('Nothing to export yet');
+ const L=ms.map(m=>{const d=m.ts?new Date(m.ts):null,t=d?d.toLocaleString():'',w=m.sender==='me'?'You':nm,b=m.media?'['+(m.type||'file')+(m.media.n?': '+m.media.n:'')+']':(m.raw||'');return `[${t}] ${w}: ${b}`});
+ const url=URL.createObjectURL(new Blob(['ORBIT chat with '+nm+' (@'+u+')\nExported '+new Date().toLocaleString()+'\n\n'+L.join('\n')],{type:'text/plain'}));saveUrl(url,'orbit-chat-'+u+'.txt');showToast('Chat exported · '+ms.length+' messages')};
+
+/* ---- in-chat search ---- */
+let HITS=[],HI=0;
+function csEl(){let b=$$('cs');if(!b){b=document.createElement('div');b.id='cs';b.innerHTML='<div class="f"><span class="ms" style="font-size:20px;color:#86a39e">search</span><input id="cs-in" type="text" placeholder="Search in this chat" autocomplete="off"><small id="cs-n"></small></div><button onclick="csStep(-1)"><span class="ms">keyboard_arrow_up</span></button><button onclick="csStep(1)"><span class="ms">keyboard_arrow_down</span></button><button onclick="csClose()"><span class="ms">close</span></button>';const st=$$('screen-chat').children[1];st.after(b);$$('cs-in').addEventListener('input',csRun)}return b}
+function csRun(){const q=$$('cs-in').value.trim().toLowerCase(),rows=[...document.querySelectorAll('#chat-messages .msg-row')];rows.forEach(r=>r.classList.remove('cs-hit','cs-cur'));HITS=q?rows.filter(r=>(r.textContent||'').toLowerCase().includes(q)):[];HITS.forEach(r=>r.classList.add('cs-hit'));HI=HITS.length-1;csShow()}
+function csShow(){const n=$$('cs-n');HITS.forEach(r=>r.classList.remove('cs-cur'));if(!HITS.length){n.textContent=$$('cs-in').value?'0':'';return}const r=HITS[HI];r.classList.add('cs-cur');const bx=$$('chat-messages');bx.scrollTo({top:bx.scrollTop+(r.getBoundingClientRect().top-bx.getBoundingClientRect().top)-bx.clientHeight/2+r.offsetHeight/2,behavior:'smooth'});$$('app-shell').scrollTop=0;n.textContent=(HI+1)+'/'+HITS.length}
+window.csStep=d=>{if(!HITS.length)return;HI=(HI+d+HITS.length)%HITS.length;csShow()};
+window.csOpen=()=>{csEl().classList.add('on');$$('cs-in').focus({preventScroll:true});$$('app-shell').scrollTop=0};
+window.csClose=()=>{const b=$$('cs');if(b)b.classList.remove('on');$$('cs-in')&&($$('cs-in').value='');csRun()};
+window.cpSearch=()=>{$$('cp').classList.add('hidden');csOpen()};
+(function(){const st=$$('screen-chat').children[1];if(st&&!st.querySelector('[data-cs]'))st.insertAdjacentHTML('afterbegin','<button data-cs onclick="csOpen()" class="px-2.5 py-1 rounded-full text-[10px] font-semibold glass text-slate-300 whitespace-nowrap flex items-center gap-1 transition"><span class="ms">search</span> Search</button>')})();
+const _rc=renderChatMessages;renderChatMessages=function(){_rc.apply(this,arguments);fabTrack();const b=$$('cs');if(b&&b.classList.contains('on')&&$$('cs-in').value){const k=HI;csRun();if(HITS.length){HI=Math.min(k,HITS.length-1);csShow()}}};
+
+/* ---- scroll-to-bottom FAB ---- */
+let AWAY=0,LASTN=0;
+const comp=$$('chat-input').closest('.safe-bottom'),box=$$('chat-messages');
+const fab=document.createElement('button');fab.id='sfab';fab.innerHTML='<span class="ms">keyboard_arrow_down</span><b></b>';comp.appendChild(fab);
+const far=()=>box.scrollHeight-box.scrollTop-box.clientHeight>260;
+function fabUpd(){fab.classList.toggle('on',far());if(!far())AWAY=0;const b=fab.querySelector('b');b.textContent=AWAY;b.classList.toggle('on',AWAY>0)}
+function fabTrack(){const n=(state.messages[state.activeContactId]||[]).length;if(far()&&n>LASTN&&LASTN)AWAY+=n-LASTN;LASTN=n;fabUpd()}
+box.addEventListener('scroll',fabUpd,{passive:true});
+fab.onclick=()=>{box.scrollTo({top:box.scrollHeight,behavior:'smooth'});AWAY=0;setTimeout(fabUpd,400)};
+
+/* ---- emoji picker ---- */
+const EM={'sentiment_satisfied':'😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😋 😛 😜 🤪 😎 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 😶 😐 😑 😬 🙄 😯 😴 🤤 😷 🤒 🤕 🤢 🤮 🤧 😈 💀 👻 🤡'.split(' '),
+'waving_hand':'👍 👎 👌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ ✋ 🤚 🖐 👋 🤝 🙏 👏 🙌 👐 🤲 💪 🦾 ✍️ 🤳 🙋 🤦 🤷 💃 🕺 🏃 🚶 🧘'.split(' '),
+'favorite':'❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ✨ 🌟 ⭐ 💫 🔥 💯 ✅ ❌ ⚡ 🎉 🎊 🎁 🏆 🥇'.split(' '),
+'emoji_nature':'🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦅 🦉 🐝 🦋 🐢 🐍 🐬 🐳 🌹 🌸 🌼 🌻 🌴 🌵 🍀 🌙 ☀️ ⛅ 🌈 ❄️ 🌊'.split(' '),
+'restaurant':'🍎 🍊 🍋 🍌 🍉 🍇 🍓 🍒 🍑 🥭 🍍 🥥 🥑 🍅 🥕 🌽 🍕 🍔 🍟 🌭 🌮 🍗 🍖 🍜 🍣 🍪 🍰 🎂 🍫 🍩 ☕ 🍵 🥤 🍺'.split(' ')};
+const emo=document.createElement('div');emo.id='emo';
+emo.innerHTML='<div class="tabs">'+Object.keys(EM).map((k,i)=>`<button data-k="${k}" class="${i?'':'a'}"><span class="ms" style="font-size:22px">${k}</span></button>`).join('')+'</div><div class="grid"></div>';comp.appendChild(emo);
+function emoDraw(k){emo.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('a',b.dataset.k===k));emo.querySelector('.grid').innerHTML=EM[k].map(e=>`<button type="button">${e}</button>`).join('');emo.querySelector('.grid').scrollTop=0}
+emo.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)emoDraw(b.dataset.k)};
+emo.querySelector('.grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=$$('chat-input'),a=i.selectionStart==null?i.value.length:i.selectionStart,z=i.selectionEnd==null?a:i.selectionEnd;i.value=i.value.slice(0,a)+b.textContent+i.value.slice(z);i.selectionStart=i.selectionEnd=a+b.textContent.length;i.dispatchEvent(new Event('input',{bubbles:true}))};
+emoDraw('sentiment_satisfied');
+const eb=document.createElement('button');eb.id='emo-btn';eb.type='button';eb.className='w-9 h-9 rounded-full flex items-center justify-center text-slate-300 active:bg-white/10 shrink-0';eb.innerHTML='<span class="ms text-[20px]">sentiment_satisfied</span>';$$('chat-input').before(eb);
+eb.onclick=()=>emo.classList.toggle('on');
+document.addEventListener('pointerdown',e=>{if(emo.classList.contains('on')&&!emo.contains(e.target)&&!eb.contains(e.target))emo.classList.remove('on')});
+
+/* ---- drafts ---- */
+const inp=$$('chat-input'),dk=()=>'orbit_dr_'+me+'_'+state.activeContactId;
+inp.addEventListener('input',()=>lsSet(dk(),inp.value));
+const _sm=sendMessage;sendMessage=function(){const r=_sm.apply(this,arguments);setTimeout(()=>{if(!inp.value)lsSet(dk(),'')},300);emo.classList.remove('on');return r};
+const _oc=openContactChat;openContactChat=async function(id){csClose();emo.classList.remove('on');AWAY=0;LASTN=0;await _oc(id);const d=lsGet('orbit_dr_'+me+'_'+id,'');if(d&&!inp.value){inp.value=d;inp.dispatchEvent(new Event('input',{bubbles:true}))}else if(!d)inp.value=inp.value&&LASTN===0?'':inp.value;applyAp();LASTN=(state.messages[id]||[]).length;fabUpd()};
+
+/* ---- appearance (wallpaper + text size) ---- */
+const WP={default:['Aurora','radial-gradient(520px 320px at 0% 0%,rgba(45,212,191,.2),transparent 65%),#020808'],black:['Black','#000'],dots:['Dots','radial-gradient(rgba(45,212,191,.3) 1.2px,transparent 1.5px) 0 0/16px 16px,#020808'],waves:['Lines','repeating-linear-gradient(135deg,rgba(45,212,191,.12) 0 2px,transparent 2px 14px),#020909'],teal:['Teal','linear-gradient(165deg,#07403b,#031413 60%,#010605)']};
+function applyAp(){const c=$$('screen-chat');c.dataset.wp=lsGet('orbit_wp','default');c.dataset.ts=lsGet('orbit_ts','m')}
+window.apSet=(k,v)=>{lsSet('orbit_'+k,v);applyAp();apOpen()};
+window.apOpen=()=>{const w=lsGet('orbit_wp','default'),t=lsGet('orbit_ts','m');
+ sheet('<h3 class="text-base font-extrabold text-white">Chat appearance</h3><p class="text-[12px] text-slate-400 -mt-1">Saved on this device.</p><p class="text-[11px] font-bold tracking-wider text-slate-400 mt-1">WALLPAPER</p><div class="grid grid-cols-3 gap-2.5">'+Object.entries(WP).map(([k,[n,bg]])=>`<button onclick="apSet('wp','${k}')" class="wp-sw ${w===k?'a':''}" style="background:${bg}"><span>${n}</span></button>`).join('')+'</div><p class="text-[11px] font-bold tracking-wider text-slate-400 mt-2">TEXT SIZE</p><div class="seg">'+[['s','Small'],['m','Medium'],['l','Large']].map(([k,n])=>`<button onclick="apSet('ts','${k}')" class="${t===k?'a':''}">${n}</button>`).join('')+'</div>'+sbtn('closeSheet()','check','Done'))};
+const _sp=syncPrivacyUI;syncPrivacyUI=function(){_sp();applyAp();flags();
+ const base=$$('np-inst')&&$$('np-inst').closest('.justify-between');if(!base||$$('np-app'))return;
+ const x=base.cloneNode(true);x.querySelector('.ms').textContent='palette';const ps=x.querySelectorAll('p');ps[0].textContent='Chat Appearance';ps[1].textContent='Wallpaper and text size';const b=x.querySelector('button');b.id='np-app';b.textContent='Customize';b.setAttribute('onclick','apOpen()');base.after(x)};
+applyAp();
+})();
 </script>
 </body>
 </html>

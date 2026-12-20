@@ -3890,7 +3890,18 @@ function renderPeople(){
  people.filter(p=>p.disc).forEach(p=>{const k=(p.city||'').trim();if(k)cnt[k]=(cnt[k]||0)+1});
  $$('city-chips').innerHTML=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,n])=>`<button data-c="${esc(k)}" onclick="pickCity(this.dataset.c)" class="px-3 py-1 rounded-full text-[10px] font-semibold whitespace-nowrap ${k.toLowerCase()===c?'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40':'glass text-slate-300'}">${esc(k)} • ${n}</button>`).join('');
  const out=people.filter(p=>q===p.id||(p.disc&&(!q||p.id.includes(q)||(p.name||'').toLowerCase().includes(q))&&(!c||(p.city||'').toLowerCase().includes(c))));
- $$('people-list').innerHTML=out.length?out.map(p=>`<button onclick="startChatWith('${esc(p.id)}')" class="w-full flex items-center gap-3 px-2 py-2 rounded-2xl hover:bg-white/5 active:bg-white/10 text-left"><div class="w-10 h-10 rounded-full p-[2px] bg-gradient-to-tr ${GR[hashOf(p.id)%5]} shrink-0"><div class="w-full h-full rounded-full bg-orbit-surface flex items-center justify-center text-xs font-bold text-white">${esc(ini(p.name))}</div></div><div class="flex-1 min-w-0"><p class="text-xs font-bold text-white truncate">${esc(p.name)}</p><p class="text-[10px] text-slate-400 truncate">@${esc(p.id)}${p.disc&&p.city?' • '+esc(p.city):''}</p></div><span class="ms text-cyan-300 text-sm">chat_bubble</span></button>`).join(''):'<div class="text-center text-xs text-slate-400 py-8">No one found. Try another city or a User ID.</div>';
+ $$('people-list').innerHTML=out.length?out.map(p=>{const added=((P[me]&&P[me].friends)||[]).includes(p.id);return `<div class="w-full flex items-center gap-2 px-2 py-2 rounded-2xl glass border border-white/5"><div class="w-10 h-10 rounded-full p-[2px] bg-gradient-to-tr ${GR[hashOf(p.id)%5]} shrink-0"><div class="w-full h-full rounded-full bg-orbit-surface flex items-center justify-center text-xs font-bold text-white">${esc(ini(p.name))}</div></div><div class="flex-1 min-w-0"><p class="text-xs font-bold text-white truncate">${esc(p.name||p.id)}</p><p class="text-[10px] text-slate-400 truncate">@${esc(p.id)}${p.disc&&p.city?' • '+esc(p.city):''}</p></div><button data-uid="${esc(p.id)}" onclick="addOrbitFriend(this.dataset.uid)" class="px-2.5 py-2 rounded-xl ${added?'bg-emerald-500/15 text-emerald-300':'bg-cyan-500/15 text-cyan-200'} text-[10px] font-bold whitespace-nowrap">${added?'✓ Friend':'+ Add Friend'}</button><button data-uid="${esc(p.id)}" onclick="startChatWith(this.dataset.uid)" class="w-9 h-9 rounded-xl glass text-cyan-300"><span class="ms text-sm">chat_bubble</span></button></div>`}).join(''):'<div class="text-center text-xs text-slate-400 py-8">No one found. Try another city or a User ID.</div>';
+}
+async function addOrbitFriend(id){
+ if(!me||!id||id===me)return;
+ try{
+  const current=(P[me]&&Array.isArray(P[me].friends))?P[me].friends:[];
+  if(current.includes(id)){showToast('Already in your friends');return}
+  await db.doc('profiles/'+me).update({friends:firebase.firestore.FieldValue.arrayUnion(id)});
+  P[me]=Object.assign({},P[me],{friends:current.concat(id)});
+  if(people)renderPeople();
+  showToast('Friend added successfully');
+ }catch(e){showToast('Could not add friend: '+sendErr(e))}
 }
 
 /* ---- privacy extras ---- */

@@ -1,0 +1,110 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function banned() { return exists(/databases/$(database)/documents/meta/bans) && get(/databases/$(database)/documents/meta/bans).data.get('ids', {}).get(uid(), false) == true; }
+    function uid() { return request.auth.token.email.split('@')[0]; }
+
+    // Verified badges: everyone signed in can read, only the owner can change
+    match /meta/verified {
+      allow read: if signedIn();
+      allow write: if signedIn() && uid() == 'khizar1';
+    }
+    // Suspended accounts + owner announcements
+    match /meta/bans {
+      allow read: if signedIn();
+      allow write: if signedIn() && uid() == 'khizar1';
+    }
+    match /meta/announce {
+      allow read: if signedIn();
+      allow write: if signedIn() && uid() == 'khizar1';
+    }
+    // Typing indicator: only the typer writes their own doc, only the target reads it
+    match /typing/{u} {
+      allow read: if signedIn() && resource.data.to == uid();
+      allow create, update: if signedIn() && uid() == u && request.resource.data.to is string;
+      allow delete: if signedIn() && uid() == u;
+    }
+    // Private key vault: only the owner
+    match /vault/{u} {
+      allow read, write: if signedIn() && uid() == u;
+    }
+    // Profiles: any signed-in user can read (needed for encryption keys and the finder),
+    // only the owner edits. New fields are validated:
+    //   av  = profile photo (small JPEG data URL, max ~60 KB)
+    //   hid = "Hide my Orbit ID" switch (true/false)
+    function okProfile() {
+      let d = request.resource.data;
+      return (!('av' in d) || (d.av is string && d.av.size() <= 60000))
+        && (!('hid' in d) || d.hid is bool);
+    }
+    match /profiles/{u} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && uid() == u && okProfile();
+      allow delete: if signedIn() && uid() == u;
+    }
+    // Chats, messages and encrypted file chunks: only the two members
+    match /chats/{c} {
+      allow read: if signedIn() && uid() in resource.data.m;
+      allow create: if signedIn() && !banned() && uid() in request.resource.data.m
+        && request.resource.data.m.size() == 2
+        && c.split('__').hasAll(request.resource.data.m);
+      // Members can only touch the summary fields the app uses; the member list never changes
+      allow update: if signedIn() && uid() in resource.data.m
+        && request.resource.data.m.size() == 2
+        && request.resource.data.m.toSet() == resource.data.m.toSet()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m', 't', 'l', 'lf', 'lr', 'pin']);
+      match /msgs/{m} {
+        allow read: if signedIn() && uid() in c.split('__');
+        allow create: if signedIn() && !banned() && uid() in c.split('__') && request.resource.data.f == uid();
+        // The sender can edit or delete their own message. The other person can only mark it read (r).
+        allow update: if signedIn() && uid() in c.split('__')
+          && (resource.data.f == uid()
+              || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r']));
+        allow delete: if signedIn() && uid() in c.split('__') && resource.data.f == uid();
+      }
+      match /files/{f} {
+        allow read: if signedIn() && uid() in c.split('__');
+        allow delete: if signedIn() && uid() in c.split('__') && resource.data.f == uid();
+        allow create: if signedIn() && uid() in c.split('__') && request.resource.data.f == uid();
+      }
+    }
+    // City rooms (public per-city chat). Anyone signed in can read and post as themselves.
+    // Only the author (or the owner) can delete a message. Messages cannot be edited.
+    match /rooms/{r}/msgs/{m} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned()
+        && request.resource.data.f == uid()
+        && request.resource.data.x is string
+        && request.resource.data.x.size() > 0 && request.resource.data.x.size() <= 500
+        && request.resource.data.n is string && request.resource.data.n.size() <= 40;
+      allow delete: if signedIn() && (resource.data.f == uid() || uid() == 'khizar1');
+      allow update: if false;
+    }
+    // Reports on room messages: anyone can file one (id = room_msg_reporter), only the owner reads them
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.by == uid();
+      allow read, delete: if signedIn() && uid() == 'khizar1';
+      allow update: if false;
+    }
+    // Voice / video call signalling
+    match /calls/{c} {
+      allow read: if signedIn() && (resource.data.to == uid() || resource.data.from == uid());
+      allow create: if signedIn() && request.resource.data.from == uid()
+        && c.split('__').hasAll([request.resource.data.from, request.resource.data.to]);
+      allow update: if signedIn() && (resource.data.to == uid() || resource.data.from == uid());
+      match /ice/{i} {
+        allow read, create, delete: if signedIn() && uid() in c.split('__');
+      }
+    }
+    // Status stories (24h). Visible to the owner and listed viewers only.
+    match /statuses/{s} {
+      allow read: if signedIn() && (resource.data.o == uid() || uid() in resource.data.v);
+      allow create: if signedIn() && request.resource.data.o == uid();
+      allow delete: if signedIn() && resource.data.o == uid();
+      allow update: if signedIn() && (resource.data.o == uid()
+        || (uid() in resource.data.v
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sb'])));
+    }
+  }
+}

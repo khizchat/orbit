@@ -3766,9 +3766,25 @@ function previewOf(pl){try{const o=JSON.parse(pl);return o.k==='c'?'🔒 Locked 
 function watchInbox(){
  window.__inb0=0;unI=db.collection('chats').where('m','array-contains',me).onSnapshot(async s=>{const sq=window.__inq=(window.__inq||0)+1;
   const l=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.l).sort((a,b)=>b.t-a.t);
-  await Promise.all(l.map(async d=>{d.o=d.m.find(x=>x!==me);await prof(d.o);d.pl=await unseal(d.o,d.l)}));
-  if(sq!==window.__inq)return;window.__fst=window.__inb0?0:1;inbox=l;rebuild();window.__inb0=1;
- },e=>{showToast(sendErr(e))});
+  l.forEach(d=>{d.o=d.m.find(x=>x!==me)});
+  /* Phase 1: paint at once. Chats whose key is already cached decrypt instantly; new senders get a placeholder. */
+  const fresh=l.filter(d=>!keys[d.o]);
+  await Promise.all(l.filter(d=>keys[d.o]).map(async d=>{d.pl=await unseal(d.o,d.l)}));
+  fresh.forEach(d=>{d.pl=JSON.stringify({k:'t',x:'New message'})});
+  if(sq!==window.__inq)return;
+  const first=window.__inb0?0:1,prev=Object.assign({},seenN),wasOn=window.__inb0;
+  window.__fst=first;inbox=l;
+  if(fresh.length&&wasOn)window.__inb0=0;           /* hold alerts until the real text is known */
+  rebuild();
+  window.__inb0=1;
+  if(fresh.length&&wasOn){l.forEach(d=>{if(d.o in prev)seenN[d.o]=prev[d.o];else delete seenN[d.o]})}
+  /* Phase 2: fetch the new sender's profile and show the real preview */
+  if(fresh.length){
+   await Promise.all(fresh.map(async d=>{try{await prof(d.o);d.pl=await unseal(d.o,d.l)}catch(e){d.pl=null}}));
+   if(sq!==window.__inq)return;
+   window.__fst=0;inbox=l;rebuild();
+  }
+ },e=>{try{e.step='inbox listener'}catch(x){}showToast(sendErr(e))});
 }
 function rebuild(){
  const out=inbox.map(d=>{const c=contactFor(d.o),mine=d.lf===me;return Object.assign(c,{preview:esc(previewOf(d.pl)),time:hhmm(d.t),lastMine:mine,lastRead:!!d.lr,unread:(!mine&&d.t>(readAt[d.o]||0))?1:0})});
@@ -3795,7 +3811,8 @@ async function netOpen(uid){
  curCid=cidOf(uid);unM&&unM();const cid=curCid;
  unM=db.collection('chats/'+cid+'/msgs').orderBy('t','desc').limit(120).onSnapshot(async s=>{const mq=window.__msq=(window.__msq||0)+1;
   const docs=s.docs.map(d=>({id:d.id,...d.data()})).reverse(),now=Date.now();
-  const pls=await Promise.all(docs.map(async m=>{try{return JSON.parse(await unseal(uid,m))}catch(e){return null}}));
+  const PC=window.__plc||(window.__plc=new Map());
+  const pls=await Promise.all(docs.map(async m=>{const ck=uid+':'+m.id+':'+m.ct;if(PC.has(ck))return PC.get(ck);try{const v=JSON.parse(await unseal(uid,m));if(v)PC.set(ck,v);return v}catch(e){return null}}));
   if(state.activeContactId!==uid||mq!==window.__msq)return;
   const out=[];
   docs.forEach((m,i)=>{
@@ -3810,7 +3827,7 @@ async function netOpen(uid){
   state.messages[uid]=out;
   if(state.currentScreen==='chat')renderChatMessages();
   readAll(uid,docs);
- },e=>{showToast(sendErr(e))});
+ },e=>{try{e.step='chat messages listener'}catch(x){}showToast(sendErr(e))});
 }
 function readAll(uid,docs){
  if(!me||state.currentScreen!=='chat'||state.activeContactId!==uid)return;
@@ -5511,7 +5528,8 @@ netSendTo=async function(uid,pl,ttl){
  const r=db.doc('chats/'+cid);
  const w1=exists?r.update({t,l:s,lf:me,lr:false}):r.set({m:[me,uid],t,l:s,lf:me,lr:false});
  const w2=db.collection('chats/'+cid+'/msgs').add({f:me,iv:s.iv,ct:s.ct,t,x:ttl?t+ttl:0,r:0});
- await Promise.all([TO(w1,15000),TO(w2,15000)]);
+ const tag=(pr,step)=>TO(pr,15000).catch(e=>{throw{code:e&&e.code,message:e&&e.message,step}});
+ await Promise.all([tag(w1,exists?'chat update':'chat create'),tag(w2,'message write')]);
 };
 netSend=(pl,ttl)=>netSendTo(state.activeContactId,pl,ttl);
 
@@ -5747,7 +5765,7 @@ window.rJoin=function(c){
  ov().innerHTML=head(esc(RC)+' room','rPick()')+'<div id="r-msgs" class="flex-1 overflow-y-auto px-3 py-2 no-scrollbar"></div><div class="px-2.5 pt-1.5 pb-2 border-t border-white/5 flex items-end gap-2 safe-bottom"><input id="r-in" maxlength="500" placeholder="Message the room" autocomplete="off" class="flex-1 glass-strong rounded-3xl px-4 py-2.5 text-[14px] text-white placeholder-slate-400 focus:outline-none border border-white/15"/><button onclick="rSend()" aria-label="Send" class="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shrink-0"><span class="ms text-[22px]">send</span></button></div>';
  g('r-in').onkeydown=e=>{if(e.key==='Enter')rSend()};
  g('r-msgs').onclick=rTap;
- stopR();RL=db.collection('rooms/'+RU+'/msgs').orderBy('t','desc').limit(100).onSnapshot(s=>{RM=s.docs.map(d=>({id:d.id,...d.data()})).reverse();rDraw()},e=>T(sendErr(e)));
+ stopR();RL=db.collection('rooms/'+RU+'/msgs').orderBy('t','desc').limit(100).onSnapshot(s=>{RM=s.docs.map(d=>({id:d.id,...d.data()})).reverse();rDraw()},e=>{try{e.step='city room listener'}catch(x){}T(sendErr(e))});
 };
 function rDraw(){
  const b=g('r-msgs');if(!b)return;const mu=muted(),bl=P[me].bl||[],near=!b.children.length||b.scrollHeight-b.scrollTop-b.clientHeight<160;
@@ -6011,7 +6029,11 @@ netSendTo=async function(uid){
   return _nst.apply(this,arguments);
 };
 const _se=window.sendErr;
-if(_se)window.sendErr=e=>e&&e.code==='ns'?'Ye user sirf apne contacts se messages leta hai.':_se(e);
+if(_se)window.sendErr=e=>{
+  if(e&&e.code==='ns')return 'This user only accepts messages from their contacts.';
+  if(e&&e.code==='permission-denied'&&e.step)return 'Blocked by Firestore rules at: '+e.step+'. Publish the latest firestore.rules.';
+  return _se(e);
+};
 
 /* ---------- 4. Default disappearing timer ---------- */
 const _nst2=netSendTo;

@@ -251,6 +251,8 @@ i.v4a{display:block;width:100%;height:100%;border-radius:9999px;background-color
 .v4-cam{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:9999px;background:#14b8a6;display:flex;align-items:center;justify-content:center;border:2px solid #020606;color:#042f2e;pointer-events:none}
 .v4-cam .ms{font-size:13px}
 </style>
+<style id="orbit-boot-css">html.restoring #auth-screen{visibility:hidden}html.restoring::after{content:"";position:fixed;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;border:3px solid rgba(45,212,191,.25);border-top-color:#2dd4bf;animation:obspin .8s linear infinite;z-index:99998}@keyframes obspin{to{transform:rotate(360deg)}}</style>
+<script>try{if(localStorage.getItem('orbit_sess_hint')&&localStorage.getItem('orbit_stay_off')!=='1')document.documentElement.classList.add('restoring')}catch(e){}</script>
 </head>
 <body class="flex items-center justify-center">
 
@@ -5499,9 +5501,17 @@ window.sendErr=e=>{const c=(e&&e.code)||'';
 const TO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))]);
 netSendTo=async function(uid,pl,ttl){
  await prof(uid);if(!P[uid]||!P[uid].pub)throw{code:'no-key'};
- const s=await seal(uid,JSON.stringify(pl)),t=Date.now(),cid=cidOf(uid);
- await TO(touchChat(cid,uid,t,s),15000);
- await TO(db.collection('chats/'+cid+'/msgs').add({f:me,iv:s.iv,ct:s.ct,t,x:ttl?t+ttl:0,r:0}),15000);
+ const s=await seal(uid,JSON.stringify(pl)),t=Date.now(),cid=cidOf(uid),txt=JSON.stringify(pl);
+ const exists=inbox.some(x=>x.id===cid);
+ /* show it in MY inbox right now, before the server answers */
+ try{const d=inbox.find(x=>x.id===cid);
+  if(d)Object.assign(d,{t,l:s,lf:me,lr:false,pl:txt,o:uid});else inbox.push({id:cid,m:[me,uid],t,l:s,lf:me,lr:false,o:uid,pl:txt});
+  inbox.sort((a,b)=>b.t-a.t);rebuild()}catch(e){}
+ /* send chat summary and message together (one round trip, not two) */
+ const r=db.doc('chats/'+cid);
+ const w1=exists?r.update({t,l:s,lf:me,lr:false}):r.set({m:[me,uid],t,l:s,lf:me,lr:false});
+ const w2=db.collection('chats/'+cid+'/msgs').add({f:me,iv:s.iv,ct:s.ct,t,x:ttl?t+ttl:0,r:0});
+ await Promise.all([TO(w1,15000),TO(w2,15000)]);
 };
 netSend=(pl,ttl)=>netSendTo(state.activeContactId,pl,ttl);
 
@@ -5584,26 +5594,45 @@ try{const pv=g('proximity-val'),c=pv&&pv.closest('.glass');if(c&&c.querySelector
 <script id="orbit-keep-login">
 (function(){
 'use strict';
+const HINT='orbit_sess_hint';
+const done=()=>{try{document.documentElement.classList.remove('restoring')}catch(e){}};
+setTimeout(done,15000);
 const open=()=>new Promise((res,rej)=>{const r=indexedDB.open('orbit_keys',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const idb=async(mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction('k',mode),rq=fn(t.objectStore('k'));t.oncomplete=()=>{d.close();res(rq&&rq.result)};t.onerror=()=>{d.close();rej(t.error)}})};
 const put=(id,k)=>idb('readwrite',s=>s.put(k,id)).catch(()=>{});
 const get=id=>idb('readonly',s=>s.get(id)).catch(()=>null);
 const clr=()=>idb('readwrite',s=>s.clear()).catch(()=>{});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+
 const _ea=enterApp;
-enterApp=function(){try{if(me&&priv)put(me,priv)}catch(e){}return _ea.apply(this,arguments)};
+enterApp=function(){
+  try{if(me&&priv){put(me,priv);localStorage.setItem(HINT,me)}}catch(e){}
+  done();
+  return _ea.apply(this,arguments);
+};
 const _lo=logout;
-logout=function(){clr();return _lo.apply(this,arguments)};
+logout=function(){clr();try{localStorage.removeItem(HINT)}catch(e){}done();return _lo.apply(this,arguments)};
+
 (async()=>{try{
- for(let i=0;i<100&&!(window.orbitFB&&orbitFB.auth&&db);i++)await new Promise(r=>setTimeout(r,100));
- if(!(window.orbitFB&&orbitFB.auth&&db))return;
- await orbitFB.auth.authStateReady();
- const u=orbitFB.auth.currentUser;if(!u||me)return;
- const id=(u.email||'').split('@')[0],k=await get(id);if(!k)return;
- priv=k;me=id;await prof(me,true);
- if(!P[me]||!P[me].pub){me=priv=null;return}
- P[me].seen=Date.now();db.doc('profiles/'+me).update({seen:P[me].seen}).catch(()=>{});
- enterApp();
-}catch(e){}})();
+  for(let i=0;i<150&&!(window.orbitFB&&orbitFB.auth&&db);i++)await wait(100);
+  if(!(window.orbitFB&&orbitFB.auth&&db))return;
+  await orbitFB.auth.authStateReady();
+  const u=orbitFB.auth.currentUser;
+  if(!u||me)return;
+  /* user ne "Stay logged in" band kiya hai */
+  if(localStorage.getItem('orbit_stay_off')==='1'){try{await orbitFB.signOut()}catch(e){}clr();localStorage.removeItem(HINT);return}
+  const id=(u.email||'').split('@')[0];
+  let k=null;for(let i=0;i<3&&!k;i++){k=await get(id);if(!k)await wait(250)}
+  if(!k)return;           /* is device par key nahi hai: ek baar login karna hoga */
+  priv=k;me=id;
+  let ok=false;
+  for(let i=0;i<3&&!ok;i++){try{await prof(me,true);ok=true}catch(e){await wait(800)}}
+  if(!ok||!P[me]||!P[me].pub){me=priv=null;return}
+  P[me].seen=Date.now();db.doc('profiles/'+me).update({seen:P[me].seen}).catch(()=>{});
+  enterApp();
+}catch(e){try{if(!$$('auth-screen')||!$$('auth-screen').classList.contains('hidden')){me=priv=null}}catch(x){}}
+finally{done()}})();
 })();
 </script>
 <script id="orbit-notif-fix">
@@ -5628,7 +5657,7 @@ window.touchChat=async function(cid,uid,t,s){
 
 /* ===== 1. Message requests ===== */
 const addAcc=u=>{const a=P[me].acc||[];if(!a.includes(u))setPref('acc',a.concat(u))};
-const isReq=u=>!(P[me].acc||[]).includes(u)&&!(P[me].bl||[]).includes(u);
+const isReq=u=>P[me].mr===true&&!(P[me].acc||[]).includes(u)&&!(P[me].bl||[]).includes(u);
 const reqs=()=>inbox.filter(d=>d.lf!==me&&isReq(d.o));
 const _ns=netSendTo;
 netSendTo=async function(uid){const r=await _ns.apply(this,arguments);try{addAcc(uid)}catch(e){}return r};
@@ -5756,7 +5785,7 @@ const TO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'time
 
 /* ===== FIX: jisko message karo wo foran apni inbox mein aaye ===== */
 window.touchChat=async function(cid,uid,t,s){
-  /* 1) pehle local inbox mein daalo taake foran nazar aaye */
+  const exists=inbox.some(x=>x.id===cid);
   try{
     const pl=await unseal(uid,s);
     const d=inbox.find(x=>x.id===cid);
@@ -5765,8 +5794,8 @@ window.touchChat=async function(cid,uid,t,s){
     inbox.sort((a,b)=>b.t-a.t);
     rebuild();
   }catch(e){}
-  /* 2) phir server par save karo (merge: purana pin/data overwrite nahi hoga) */
-  await TO(db.doc('chats/'+cid).set({m:[me,uid],t,l:s,lf:me,lr:false},{merge:true}),15000);
+  const r=db.doc('chats/'+cid);
+  await TO(exists?r.update({t,l:s,lf:me,lr:false}):r.set({m:[me,uid],t,l:s,lf:me,lr:false}),15000);
 };
 
 /* ===== FEATURE 1: Send Later ===== */
@@ -5896,5 +5925,208 @@ renderChatsList=function(){const r=_rcl.apply(this,arguments);try{ensure()}catch
 try{ensure()}catch(e){}
 })();
 </script>
+<script id="orbit-privacy-pack">
+(function(){
+'use strict';
+const g=id=>document.getElementById(id);
+const T=m=>{try{showToast(m)}catch(e){}};
+const PV=()=>{try{return JSON.parse(localStorage.getItem('orbit_pv_'+me)||'{}')}catch(e){return{}}};
+const pvSet=(k,v)=>{const o=PV();o[k]=v;try{localStorage.setItem('orbit_pv_'+me,JSON.stringify(o))}catch(e){}applyPV()};
+
+/* ---------- CSS ---------- */
+const st=document.createElement('style');
+st.textContent=`
+.pv-bp #chats-list p{filter:blur(6px);transition:filter .15s}
+.pv-bp #chats-list button:active p,.pv-bp #chats-list button:focus p{filter:none}
+.pv-ho #chats-list span.bg-emerald-400,.pv-ho #chat-online-dot{display:none!important}
+@media print{body.pv-np *{display:none!important}body.pv-np::before{content:"Printing is blocked";display:block;padding:40px;font:20px sans-serif}}
+#pv-panic button{border:0;border-radius:50%;font-size:30px;color:#fff;background:#333;height:72px;width:72px;font-family:inherit}
+#pv-panic button.o{background:#ff9f0a}#pv-panic button.f{background:#a5a5a5;color:#000}
+#pv-panic .z{width:calc(50% - 8px);border-radius:36px;text-align:left;padding-left:28px}
+`;
+document.head.appendChild(st);
+
+/* ---------- apply ---------- */
+function applyPV(){
+  const o=me?PV():{},b=document.body;
+  b.classList.toggle('pv-bp',!!o.bp);b.classList.toggle('pv-ho',!!o.ho);b.classList.toggle('pv-np',!!o.np);
+  let w=g('pv-wm');
+  if(o.wm&&me){
+    if(!w){w=document.createElement('div');w.id='pv-wm';w.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:30';const s=g('screen-chat');if(s)s.appendChild(w)}
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="170" height="110"><text x="10" y="60" transform="rotate(-24 85 55)" fill="white" fill-opacity="0.07" font-family="sans-serif" font-size="14" font-weight="700">@'+me+'</text></svg>';
+    w.style.backgroundImage='url("data:image/svg+xml;utf8,'+encodeURIComponent(svg)+'")';
+  }else if(w)w.remove();
+  document.querySelectorAll('p').forEach(p=>{if(p.textContent.trim()==='Active now'&&p.parentElement)p.parentElement.style.display=o.ho?'none':''});
+}
+const _rcl=renderChatsList;
+renderChatsList=function(){const r=_rcl.apply(this,arguments);try{applyPV()}catch(e){}return r};
+
+/* ---------- 1. Fake calculator (Panic Hide) ---------- */
+function panic(){
+  if(g('pv-panic'))return;
+  const o=document.createElement('div');o.id='pv-panic';
+  o.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;justify-content:flex-end;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));font-family:-apple-system,system-ui,sans-serif;user-select:none';
+  const rows=[['C','±','%','÷'],['7','8','9','×'],['4','5','6','−'],['1','2','3','+'],['0','.','=']];
+  o.innerHTML='<div id="pv-d" style="color:#fff;font-size:64px;text-align:right;padding:0 8px 14px;font-weight:300;overflow:hidden;white-space:nowrap">0</div>'+rows.map(r=>'<div style="display:flex;justify-content:space-between;margin-top:12px">'+r.map(k=>'<button data-k="'+k+'" class="'+('÷×−+='.includes(k)?'o':'C±%'.includes(k)?'f':'')+(k==='0'?' z':'')+'">'+k+'</button>').join('')+'</div>').join('');
+  let cur='0',acc=null,op=null,fresh=false;
+  const show=()=>{o.querySelector('#pv-d').textContent=cur.length>9?String(Number(cur).toPrecision(8)):cur};
+  const calc=(a,b,p)=>p==='+'?a+b:p==='−'?a-b:p==='×'?a*b:p==='÷'?(b===0?NaN:a/b):b;
+  o.onclick=e=>{
+    const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+    if(/\d/.test(k)){cur=(fresh||cur==='0')?k:cur+k;fresh=false}
+    else if(k==='.'){if(fresh){cur='0.';fresh=false}else if(!cur.includes('.'))cur+='.'}
+    else if(k==='C'){cur='0';acc=null;op=null}
+    else if(k==='±')cur=String(-Number(cur));
+    else if(k==='%')cur=String(Number(cur)/100);
+    else{
+      if(op&&!fresh){acc=calc(acc,Number(cur),op);cur=String(acc)}else acc=Number(cur);
+      op=k==='='?null:k;fresh=true;if(k==='=')acc=null;
+    }
+    show();
+  };
+  let tm=null;const d=o.querySelector('#pv-d');
+  const dn=()=>{tm=setTimeout(()=>{o.remove();if(me&&LK())lockShow()},1300)},up=()=>clearTimeout(tm);
+  d.addEventListener('pointerdown',dn);d.addEventListener('pointerup',up);d.addEventListener('pointerleave',up);d.addEventListener('pointercancel',up);
+  document.body.appendChild(o);
+}
+window.pvPanic=panic;
+let tp=[];
+document.addEventListener('pointerdown',e=>{
+  if(!me||e.clientX>56||e.clientY>56)return;
+  const n=Date.now();tp=tp.filter(t=>n-t<800);tp.push(n);if(tp.length>=3){tp=[];panic()}
+},true);
+
+/* ---------- 2. Instant lock ---------- */
+let hid=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hid=Date.now();return}
+  if(me&&PV().il&&LK()&&hid){const l=g('lock2');if(!l||l.classList.contains('hidden'))lockShow()}
+});
+
+/* ---------- 3. Contacts-only messages ---------- */
+const _nst=netSendTo;
+netSendTo=async function(uid){
+  try{const pp=await prof(uid,true);if(pp.ns&&!(pp.acc||[]).includes(me))throw{code:'ns'}}
+  catch(e){if(e&&e.code==='ns')throw e}
+  return _nst.apply(this,arguments);
+};
+const _se=window.sendErr;
+if(_se)window.sendErr=e=>e&&e.code==='ns'?'Ye user sirf apne contacts se messages leta hai.':_se(e);
+
+/* ---------- 4. Default disappearing timer ---------- */
+const _nst2=netSendTo;
+netSendTo=function(uid,pl,ttl){
+  const dt=me?(PV().dt||0):0;
+  if(!ttl&&dt&&pl&&pl.k!=='h')ttl=dt;
+  return _nst2.call(this,uid,pl,ttl);
+};
+const _rcm=renderChatMessages;
+renderChatMessages=function(){
+  const l=state.messages[state.activeContactId];
+  if(l)l.forEach(m=>{if(m.burn&&m.x&&m.x-Date.now()>600000){m.burn=false;m.lt=1}});
+  return _rcm.apply(this,arguments);
+};
+setInterval(()=>{
+  const a=state.activeContactId,l=state.messages[a];if(!me||!l)return;const now=Date.now();
+  const keep=l.filter(m=>!(m.lt&&m.x<now));
+  if(keep.length!==l.length){
+    l.filter(m=>m.lt&&m.x<now&&m.sender==='me'&&m.dbId&&!m.dd).forEach(m=>{m.dd=1;db.doc('chats/'+cidOf(a)+'/msgs/'+m.dbId).delete().catch(()=>{})});
+    state.messages[a]=keep;if(state.currentScreen==='chat')renderChatMessages();
+  }
+},15000);
+
+/* ---------- 5. Safe links ---------- */
+document.addEventListener('click',e=>{
+  if(!me||PV().sl===false)return;
+  const a=e.target.closest&&e.target.closest('#chat-messages a[href]');if(!a)return;
+  const href=a.getAttribute('href');if(!/^https?:/i.test(href))return;
+  e.preventDefault();e.stopPropagation();
+  let host='';try{host=new URL(href).hostname}catch(x){}
+  const risky=/^xn--|\.xn--/.test(host)||/^\d+\.\d+\.\d+\.\d+$/.test(host)||/(^|\.)(bit\.ly|tinyurl\.com|t\.co|goo\.gl|cutt\.ly|is\.gd|rb\.gy)$/.test(host);
+  window.__pvLink=href;
+  sheet('<h3 class="text-sm font-bold text-amber-300">Link kholne se pehle</h3><p class="text-[12px] text-slate-300">Ye link <b class="text-white">'+esc(host||'unknown')+'</b> par le jayega.</p>'+(risky?'<p class="text-[11px] text-rose-300">Dhyan: ye short/IP/ajeeb address hai. Sirf bharosemand logon ka link kholein.</p>':'')+'<p class="text-[10px] text-slate-500 break-all">'+esc(href.slice(0,160))+'</p>'+sbtn('pvOpenLink()','open_in_new','Kholein','bg-gradient-to-r from-cyan-500/25 to-emerald-500/25 border border-cyan-400/35 text-cyan-50')+sbtn('closeSheet()','close','Cancel'));
+},true);
+window.pvOpenLink=()=>{closeSheet();if(window.__pvLink)window.open(window.__pvLink,'_blank','noopener,noreferrer')};
+
+/* ---------- 6. Privacy checkup ---------- */
+const fixes=()=>{
+  const p=P[me]||{},o=PV();
+  return [
+   ['App Lock (PIN) set hai',!!LK(),null],
+   ['Background mein app blur',!!p.bz,()=>setPref('bz',true)],
+   ['App switcher mein chhupa',lsGet('orbit_cover','1')==='1',()=>lsSet('orbit_cover','1')],
+   ['Auto log out (5 min)',!!p.al,()=>setPref('al',true)],
+   ['City Search mein nahi dikhte',!p.disc,()=>setPref('disc',false)],
+   ['Sirf contacts message kar saken',!!p.ns,()=>setPref('ns',true)],
+   ['Links kholne se pehle warning',o.sl!==false,()=>pvSet('sl',true)],
+   ['Disappearing messages default',!!o.dt,()=>pvSet('dt',86400000)],
+   ['Notification preview band',NP&&NP.pv===false,()=>{NP.pv=false;lsSet('orbit_nprev','0')}],
+   ['Ghost Mode',!!p.hs,()=>setPref('hs',true)]
+  ];
+};
+function checkup(){
+  const l=fixes(),ok=l.filter(x=>x[1]).length,sc=Math.round(ok/l.length*100);
+  const col=sc>=80?'#34d399':sc>=50?'#fbbf24':'#fb7185';
+  sheet('<h3 class="text-sm font-bold text-cyan-300">Privacy Checkup</h3>'
+   +'<div class="flex items-center gap-4"><div style="width:84px;height:84px;border-radius:50%;background:conic-gradient('+col+' '+sc*3.6+'deg,rgba(255,255,255,.1) 0);display:flex;align-items:center;justify-content:center"><div style="width:66px;height:66px;border-radius:50%;background:#081110;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff">'+sc+'</div></div><p class="text-[12px] text-slate-300 flex-1">'+ok+' / '+l.length+' suraksha checks pass. '+(sc>=80?'Bahut achha!':'Neeche wale fix kar lein.')+'</p></div>'
+   +'<div class="space-y-1 max-h-52 overflow-y-auto no-scrollbar">'+l.map(x=>'<div class="flex items-center gap-2 text-[12px] '+(x[1]?'text-emerald-300':'text-slate-300')+'"><span class="ms text-[16px]">'+(x[1]?'check_circle':'radio_button_unchecked')+'</span>'+x[0]+'</div>').join('')+'</div>'
+   +(ok<l.length?sbtn('pvFixAll()','auto_fix_high','Sab recommended settings ON karein','bg-gradient-to-r from-cyan-500/25 to-emerald-500/25 border border-cyan-400/35 text-cyan-50'):'')
+   +sbtn('closeSheet()','close','Close'));
+}
+window.pvFixAll=()=>{fixes().forEach(x=>{if(!x[1]&&x[2])try{x[2]()}catch(e){}});closeSheet();build();applyPV();T('Recommended privacy settings ON')};
+
+/* ---------- 7. Clear local data ---------- */
+function clearLocal(){
+  let n=0;try{Object.keys(localStorage).forEach(k=>{if(k.startsWith('orbit_dr_')||k.startsWith('orbit_nb_')){localStorage.removeItem(k);n++}})}catch(e){}
+  people=null;T('Is device se drafts aur cache saaf ('+n+')');
+}
+
+/* ---------- UI card ---------- */
+const sw=id=>'<label class="relative inline-block w-11 h-6 shrink-0"><input id="'+id+'" type="checkbox" class="toggle-checkbox sr-only" /><div class="toggle-label w-11 h-6 bg-slate-700 rounded-full transition cursor-pointer"></div><span class="dot absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition pointer-events-none"></span></label>';
+const bt=(id,t)=>'<button id="'+id+'" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 text-white text-[11px] font-bold shrink-0">'+t+'</button>';
+const row=(ic,col,t,s,ctl)=>'<div class="flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><div class="w-9 h-9 rounded-xl bg-'+col+'-500/20 text-'+col+'-300 flex items-center justify-center shrink-0"><span class="ms text-sm">'+ic+'</span></div><div class="min-w-0"><p class="text-xs font-semibold text-white">'+t+'</p><p class="text-[10px] text-slate-400">'+s+'</p></div></div>'+ctl+'</div>';
+const DT=[[0,'Off'],[3600000,'1 hour'],[86400000,'24 hours'],[604800000,'7 days']];
+function build(){
+  const sec=g('screen-privacy');if(!sec||!me)return;
+  let x=g('pv-adv');x&&x.remove();
+  x=document.createElement('div');x.id='pv-adv';x.className='glass rounded-3xl p-4 space-y-4 border border-emerald-400/20';
+  x.innerHTML='<div class="flex items-center gap-2"><span class="ms text-emerald-300">shield_lock</span><span class="text-xs font-bold text-white">Advanced Privacy</span></div>'
+   +row('verified_user','emerald','Privacy Checkup','Score dekhein aur ek tap mein theek karein',bt('pv-chk','Check'))
+   +row('login','sky','Stay logged in','Is device par dobara login nahi maangega',sw('pv-stay'))
+   +row('lock_clock','rose','Lock instantly','App chhodte hi PIN maange (App Lock zaroori)',sw('pv-il'))
+   +row('calculate','amber','Panic Hide','Fake calculator. Ek tap ya top-left corner 3 baar tap. Wapas: display ko dabaye rakhein',bt('pv-pan','Hide now'))
+   +row('mark_email_unread','sky','Filter unknown senders','Off = every new message lands straight in your inbox. On = strangers go to Message requests',sw('pv-mr'))
+   +row('group_off','cyan','Only contacts can message me','Ajnabi aap ko naya message nahi bhej sakte',sw('pv-ns'))
+   +row('timer','orange','Default disappearing messages','Naye messages khud delete: '+'<span id="pv-dt-l" class="text-cyan-300 font-bold"></span>',bt('pv-dt','Change'))
+   +row('link','teal','Safe links','Link kholne se pehle domain dikhaye aur warn kare',sw('pv-sl'))
+   +row('blur_on','indigo','Blur chat previews','Chat list ke previews dhundhle (dabane par saaf)',sw('pv-bp'))
+   +row('visibility_off','slate','Hide online dots','Chat list aur header mein "online" nishaan band',sw('pv-ho'))
+   +row('water_drop','fuchsia','Watermark my ID','Chat par halka @ID watermark: screenshot leak par pakad',sw('pv-wm'))
+   +row('print_disabled','pink','Block printing','Page print / PDF save karne par khali page',sw('pv-np'))
+   +row('cleaning_services','violet','Clear drafts & cache','Is device ke drafts aur saved cache hata dein',bt('pv-clr','Clear'));
+  const ref=g('pv-adv-ref')||g('live-extras');
+  if(ref&&ref.parentNode)ref.after(x);else sec.appendChild(x);
+  const o=PV(),p=P[me]||{};
+  g('pv-stay').checked=localStorage.getItem('orbit_stay_off')!=='1';
+  g('pv-il').checked=!!o.il;g('pv-ns').checked=!!p.ns;g('pv-sl').checked=o.sl!==false;
+  g('pv-bp').checked=!!o.bp;g('pv-ho').checked=!!o.ho;g('pv-wm').checked=!!o.wm;g('pv-np').checked=!!o.np;
+  const lab=()=>{const c=DT.find(d=>d[0]===(PV().dt||0))||DT[0];g('pv-dt-l').textContent=c[1]};lab();
+  g('pv-chk').onclick=checkup;g('pv-pan').onclick=panic;g('pv-clr').onclick=clearLocal;
+  g('pv-stay').onchange=e=>{try{localStorage.setItem('orbit_stay_off',e.target.checked?'0':'1')}catch(x){}T(e.target.checked?'Is device par logged in rahenge':'Ab app band karne ke baad dobara login karna hoga')};
+  g('pv-il').onchange=e=>{if(e.target.checked&&!LK()){e.target.checked=false;return T('Pehle App Lock (PIN) set karein')}pvSet('il',e.target.checked);T(e.target.checked?'Instant lock ON':'Instant lock OFF')};
+  g('pv-mr').checked=P[me].mr===true;g('pv-mr').onchange=e=>{setPref('mr',e.target.checked);try{rebuild()}catch(x){}T(e.target.checked?'Unknown senders go to Message requests':'All messages go straight to your inbox')};
+  g('pv-ns').onchange=e=>{setPref('ns',e.target.checked);T(e.target.checked?'Ab sirf contacts message kar sakte hain':'Sab message kar sakte hain')};
+  g('pv-sl').onchange=e=>{pvSet('sl',e.target.checked);T(e.target.checked?'Safe links ON':'Safe links OFF')};
+  [['bp','Chat previews blur'],['ho','Online dots hidden'],['wm','Watermark'],['np','Printing blocked']].forEach(([k,n])=>{g('pv-'+k).onchange=e=>{pvSet(k,e.target.checked);T(n+(e.target.checked?' ON':' OFF'))}});
+  g('pv-dt').onclick=()=>{const cur=PV().dt||0,i=DT.findIndex(d=>d[0]===cur),nx=DT[(i+1)%DT.length];pvSet('dt',nx[0]);lab();T('Disappearing: '+nx[1])};
+  applyPV();
+}
+const _en=enterApp;
+enterApp=function(){const r=_en.apply(this,arguments);try{build();applyPV()}catch(e){}return r};
+const _lo=logout;
+logout=function(){const p=g('pv-panic');if(p)p.remove();const r=_lo.apply(this,arguments);try{applyPV()}catch(e){}return r};
+})();
+</script>
+
 </body>
 </html>

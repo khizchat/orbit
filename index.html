@@ -3762,11 +3762,11 @@ function contactFor(uid){
 }
 function previewOf(pl){try{const o=JSON.parse(pl);return o.k==='c'?'🔒 Locked Capsule':o.k==='h'?'💓 Heartbeat':o.k==='i'?'📷 Photo':o.k==='vd'?'🎥 Video':o.k==='v'?'🎤 Voice message':o.k==='f'?'📄 '+(o.n||'File'):o.x}catch(e){return 'Can’t decrypt'}}
 function watchInbox(){
- unI=db.collection('chats').where('m','array-contains',me).onSnapshot(async s=>{
+ window.__inb0=0;unI=db.collection('chats').where('m','array-contains',me).onSnapshot(async s=>{const sq=window.__inq=(window.__inq||0)+1;
   const l=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.l).sort((a,b)=>b.t-a.t);
   await Promise.all(l.map(async d=>{d.o=d.m.find(x=>x!==me);await prof(d.o);d.pl=await unseal(d.o,d.l)}));
-  inbox=l;rebuild();
- },()=>{});
+  if(sq!==window.__inq)return;window.__fst=window.__inb0?0:1;inbox=l;rebuild();window.__inb0=1;
+ },e=>{showToast(sendErr(e))});
 }
 function rebuild(){
  const out=inbox.map(d=>{const c=contactFor(d.o),mine=d.lf===me;return Object.assign(c,{preview:esc(previewOf(d.pl)),time:hhmm(d.t),lastMine:mine,lastRead:!!d.lr,unread:(!mine&&d.t>(readAt[d.o]||0))?1:0})});
@@ -3791,24 +3791,24 @@ async function openContactChat(id){
 async function startChatWith(id){$$('new-chat-modal').classList.add('hidden');await openContactChat(id)}
 async function netOpen(uid){
  curCid=cidOf(uid);unM&&unM();const cid=curCid;
- unM=db.collection('chats/'+cid+'/msgs').orderBy('t','desc').limit(120).onSnapshot(async s=>{
+ unM=db.collection('chats/'+cid+'/msgs').orderBy('t','desc').limit(120).onSnapshot(async s=>{const mq=window.__msq=(window.__msq||0)+1;
   const docs=s.docs.map(d=>({id:d.id,...d.data()})).reverse(),now=Date.now();
   const pls=await Promise.all(docs.map(async m=>{try{return JSON.parse(await unseal(uid,m))}catch(e){return null}}));
-  if(state.activeContactId!==uid)return;
+  if(state.activeContactId!==uid||mq!==window.__msq)return;
   const out=[];
   docs.forEach((m,i)=>{
    const pl=pls[i],mine=m.f===me;
    if(pl&&pl.k==='h'){if(!mine&&m.t>T0&&!hbSeen[m.id]){hbSeen[m.id]=1;pulse(true)}if(mine&&m.x&&m.x<now&&!m.dd){m.dd=1;db.doc('chats/'+cid+'/msgs/'+m.id).delete()}return}
    if(m.x&&m.x<now){if(mine&&!m.dd){m.dd=1;db.doc('chats/'+cid+'/msgs/'+m.id).delete()}return}
    const o=mobj[m.id]||(mobj[m.id]={id:nid++,reactions:[],starred:false});
-   Object.assign(o,{dbId:m.id,sender:mine?'me':'them',type:pl?({c:'capsule',i:'image',vd:'video',v:'voice',f:'file',x:'sys'})[pl.k]:undefined,media:pl&&['i','vd','v','f'].includes(pl.k)?pl:null,ts:m.t,raw:pl?(pl.x||''):'',text:pl?esc(pl.x||''):'Message can’t be decrypted',trigger:pl?esc(pl.tr||''):'',
+   Object.assign(o,{dbId:m.id,sender:mine?'me':'them',type:pl?({c:'capsule',i:'image',vd:'video',v:'voice',f:'file',x:'sys'})[pl.k]:undefined,media:pl&&['i','vd','v','f'].includes(pl.k)?pl:null,ts:m.t,ed:m.ed||0,pl0:pl,raw:pl?(pl.x||''):'',text:pl?esc(pl.x||''):'Message can’t be decrypted',trigger:pl?esc(pl.tr||''):'',
     replyTo:pl&&pl.rp?esc(pl.rp):null,fw:!!(pl&&pl.fw),time:clk(m.t),read:!!m.r,burn:!!m.x,x:m.x,burnLeft:m.x?Math.max(0,Math.ceil((m.x-now)/1000)):0});
    out.push(o);
   });
   state.messages[uid]=out;
   if(state.currentScreen==='chat')renderChatMessages();
   readAll(uid,docs);
- },()=>{});
+ },e=>{showToast(sendErr(e))});
 }
 function readAll(uid,docs){
  if(!me||state.currentScreen!=='chat'||state.activeContactId!==uid)return;
@@ -3831,7 +3831,7 @@ async function canSend(){
 }
 async function netSend(pl,ttl){
  const a=state.activeContactId,cid=cidOf(a),s=await seal(a,JSON.stringify(pl)),t=Date.now();
- await db.doc('chats/'+cid).set({m:[me,a],t,l:s,lf:me,lr:false});
+ await touchChat(cid,a,t,s);
  await db.collection('chats/'+cid+'/msgs').add({f:me,iv:s.iv,ct:s.ct,t,x:ttl?t+ttl:0,r:0});
 }
 async function sendMessage(customText){
@@ -3982,7 +3982,7 @@ async function forwardTo(uid){
   const pp=await prof(uid,true);
   if((pp.bl||[]).includes(me)||(P[me].bl||[]).includes(uid))return showToast('Can’t forward to this user');
   const s=await seal(uid,JSON.stringify({k:'t',x:window.__fwd,fw:1})),t=Date.now(),cid=cidOf(uid);
-  await db.doc('chats/'+cid).set({m:[me,uid],t,l:s,lf:me,lr:false});
+  await touchChat(cid,uid,t,s);
   await db.collection('chats/'+cid+'/msgs').add({f:me,iv:s.iv,ct:s.ct,t,x:0,r:0});
   showToast('Forwarded to '+pp.name);
  }catch(e){showToast('Forward failed')}
@@ -4039,7 +4039,7 @@ async function okPeer(uid){
 }
 async function netSendTo(uid,pl,ttl){
  const s=await seal(uid,JSON.stringify(pl)),t=Date.now(),cid=cidOf(uid);
- await db.doc('chats/'+cid).set({m:[me,uid],t,l:s,lf:me,lr:false});
+ await touchChat(cid,uid,t,s);
  await db.collection('chats/'+cid+'/msgs').add({f:me,iv:s.iv,ct:s.ct,t,x:ttl?t+ttl:0,r:0});
 }
 
@@ -4164,7 +4164,7 @@ renderChatMessages=function(){
   const skin=mine?'bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 text-white shadow-[0_4px_14px_rgba(20,184,166,0.22)]':'bg-white/[0.08] border border-white/10 text-slate-100 backdrop-blur-sm';
   const tail=first?(mine?'rounded-tr-[5px]':'rounded-tl-[5px]'):'';
   const ticks=mine?(state.readReceipts&&m.read?'<span class="ms text-[13px] text-cyan-200">done_all</span>':'<span class="ms text-[13px] opacity-80">done</span>'):'';
-  const meta=`<span class="inline-flex items-center gap-0.5 text-[10px] opacity-80 whitespace-nowrap">${m.starred?'<span class="ms text-[11px] text-amber-300">star</span>':''}${m.time}${m.burn?`<span class="text-orange-200 ml-1 inline-flex items-center"><span class="ms text-[13px]">local_fire_department</span>${m.burnLeft}s</span>`:''}${ticks}</span>`;
+  const meta=`<span class="inline-flex items-center gap-0.5 text-[10px] opacity-80 whitespace-nowrap">${m.starred?'<span class="ms text-[11px] text-amber-300">star</span>':''}${m.ed?'edited · ':''}${m.time}${m.burn?`<span class="text-orange-200 ml-1 inline-flex items-center"><span class="ms text-[13px]">local_fire_department</span>${m.burnLeft}s</span>`:''}${ticks}</span>`;
   const rx=(m.reactions&&m.reactions.length)?`<div class="flex gap-1 -mt-2 z-10 px-2">${m.reactions.map(r=>`<span class="text-[12px] bg-orbit-surface rounded-full px-1.5 py-0.5 border border-white/15 shadow">${r}</span>`).join('')}</div>`:'';
   const more=`<button onclick="event.stopPropagation();openReactionPicker(${m.id})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/45 text-white flex items-center justify-center"><span class="ms text-[16px]">more_horiz</span></button>`;
   const q=m.replyTo?`<div class="mb-1 px-2 py-1 rounded-lg ${mine?'bg-black/20':'bg-white/5'} border-l-[3px] border-cyan-300 text-[11px] opacity-90 line-clamp-2">${m.replyTo}</div>`:'';
@@ -4697,7 +4697,7 @@ function setBadge(n){
 function notifyNew(){
  let total=0;
  inbox.forEach(d=>{const c=cmap[d.o];if(!c)return;const mine=d.lf===me;if(!mine&&d.t>(readAt[d.o]||0))total++;
-  if(mine||d.t<=(seenN[d.o]||0))return;seenN[d.o]=d.t;if(d.t<=T0)return;
+  if(mine||d.t<=(seenN[d.o]||0))return;seenN[d.o]=d.t;if(!window.__inb0)return;
   const open=state.currentScreen==='chat'&&state.activeContactId===d.o&&!document.hidden;
   if(open||c.muted||!NP.on)return;fire(c,d)});
  setBadge(total);
@@ -5500,7 +5500,7 @@ const TO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'time
 netSendTo=async function(uid,pl,ttl){
  await prof(uid);if(!P[uid]||!P[uid].pub)throw{code:'no-key'};
  const s=await seal(uid,JSON.stringify(pl)),t=Date.now(),cid=cidOf(uid);
- await TO(db.doc('chats/'+cid).set({m:[me,uid],t,l:s,lf:me,lr:false}),15000);
+ await TO(touchChat(cid,uid,t,s),15000);
  await TO(db.collection('chats/'+cid+'/msgs').add({f:me,iv:s.iv,ct:s.ct,t,x:ttl?t+ttl:0,r:0}),15000);
 };
 netSend=(pl,ttl)=>netSendTo(state.activeContactId,pl,ttl);
@@ -5604,6 +5604,296 @@ logout=function(){clr();return _lo.apply(this,arguments)};
  P[me].seen=Date.now();db.doc('profiles/'+me).update({seen:P[me].seen}).catch(()=>{});
  enterApp();
 }catch(e){}})();
+})();
+</script>
+<script id="orbit-notif-fix">
+(function(){
+const ask=()=>{try{if(window.Notification&&Notification.permission==='default'&&me&&NP.on)Notification.requestPermission()}catch(e){}};
+document.addEventListener('pointerdown',ask,{once:false,passive:true});
+})();
+</script>
+<script id="orbit-features">
+(function(){
+'use strict';
+const g=id=>document.getElementById(id),T=m=>{try{showToast(m)}catch(e){}};
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const TO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))]);
+
+/* keep chat fields (pin) when a message is sent */
+window.touchChat=async function(cid,uid,t,s){
+ const r=db.doc('chats/'+cid);
+ if(inbox.some(x=>x.id===cid))await TO(r.update({t,l:s,lf:me,lr:false}),15000);
+ else await TO(r.set({m:[me,uid],t,l:s,lf:me,lr:false}),15000);
+};
+
+/* ===== 1. Message requests ===== */
+const addAcc=u=>{const a=P[me].acc||[];if(!a.includes(u))setPref('acc',a.concat(u))};
+const isReq=u=>!(P[me].acc||[]).includes(u)&&!(P[me].bl||[]).includes(u);
+const reqs=()=>inbox.filter(d=>d.lf!==me&&isReq(d.o));
+const _ns=netSendTo;
+netSendTo=async function(uid){const r=await _ns.apply(this,arguments);try{addAcc(uid)}catch(e){}return r};
+function reqBar(){
+ const l=g('chats-list');if(!l)return;let b=g('req-bar');
+ if(!b){b=document.createElement('button');b.id='req-bar';b.onclick=openReq;l.parentNode.insertBefore(b,l)}
+ const n=me&&P[me]?reqs().length:0;
+ b.className=n?'mx-4 mb-1 px-3 py-2 rounded-xl glass flex items-center gap-2 text-xs font-semibold text-cyan-100 border border-cyan-400/30 shrink-0':'hidden';
+ b.innerHTML='<span class="ms text-[18px] text-cyan-300">mark_email_unread</span>Message requests<span class="ml-auto px-2 py-0.5 rounded-full bg-cyan-500/30 text-[11px]">'+n+'</span>';
+}
+function openReq(){
+ const l=reqs();
+ sheet('<h3 class="text-sm font-bold text-cyan-300">Message requests</h3><p class="text-[10px] text-slate-400">These people are not in your chats yet. Accept to move them to your inbox.</p><div class="max-h-72 overflow-y-auto space-y-2 no-scrollbar">'+(l.length?l.map(d=>{const u=d.o,p=P[u]||{};return '<div class="glass rounded-2xl p-2.5"><div class="flex items-center gap-2"><div class="nb-av">'+esc(ini(p.name||u))+'</div><div class="min-w-0 flex-1"><div class="text-[13px] font-bold text-white truncate">'+esc(p.name||u)+'</div><div class="text-[11px] text-slate-400 truncate">'+esc(previewOf(d.pl))+'</div></div></div><div class="flex gap-2 mt-2"><button onclick="rqAcc(\''+esc(u)+'\')" class="flex-1 py-1.5 rounded-xl bg-emerald-500/25 text-emerald-200 text-xs font-bold">Accept</button><button onclick="rqOpen(\''+esc(u)+'\')" class="flex-1 py-1.5 rounded-xl glass text-xs font-bold text-slate-200">View</button><button onclick="rqBlk(\''+esc(u)+'\')" class="flex-1 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-bold">Block</button></div></div>'}).join(''):'<p class="text-xs text-slate-400 text-center py-4">No requests.</p>')+'</div>'+sbtn('closeSheet()','close','Close'));
+}
+window.rqAcc=u=>{addAcc(u);closeSheet();rebuild();T('Accepted')};
+window.rqOpen=u=>{closeSheet();openContactChat(u)};
+window.rqBlk=u=>{setBlock(u,true);closeSheet();rebuild();T('Blocked')};
+const _rb=rebuild;
+rebuild=function(){
+ if(me&&P[me]&&window.__fst&&P[me].acc===undefined)setPref('acc',inbox.map(d=>d.o));
+ _rb.apply(this,arguments);
+ try{const ids=new Set(reqs().map(d=>d.o)),a=state.activeContactId;
+  state.contacts=state.contacts.filter(c=>!ids.has(c.id)||(c.id===a&&state.currentScreen==='chat'));
+  renderChatsList();reqBar();pinBar()}catch(e){}
+};
+
+/* ===== 2. Edit + pin ===== */
+const del=g('rp-del');
+if(del){const mk=(id,ic,t,fn)=>{const b=document.createElement('button');b.id=id;b.className=del.className;b.setAttribute('onclick',fn);b.innerHTML='<span class="ms text-[19px] text-cyan-300">'+ic+'</span>'+t;del.parentNode.insertBefore(b,del)};mk('rp-edit','edit','Edit','editSelected()');mk('rp-pin','push_pin','Pin','pinSelected()')}
+const chatDoc=()=>me&&state.activeContactId?inbox.find(x=>x.id===cidOf(state.activeContactId)):null;
+const _orp=openReactionPicker;
+openReactionPicker=function(id){
+ _orp.apply(this,arguments);const m=swCur(),c=chatDoc();
+ g('rp-edit').classList.toggle('hidden',!(m&&m.sender==='me'&&m.dbId&&m.pl0&&m.pl0.k==='t'&&!m.burn));
+ const p=g('rp-pin');p.classList.toggle('hidden',!(m&&m.dbId&&c));p.lastChild.textContent=(m&&c&&c.pin===m.dbId)?'Unpin':'Pin';
+};
+window.editSelected=function(){
+ const m=swCur();closeReactionPicker();if(!m)return;
+ sheet('<h3 class="text-sm font-bold text-cyan-300">Edit message</h3><textarea id="ed-t" rows="3" maxlength="2000" class="w-full bg-orbit-surface border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>'+sbtn('edSave()','check','Save changes','bg-gradient-to-r from-cyan-500/25 to-emerald-500/25 border border-cyan-400/35 text-cyan-50')+sbtn('closeSheet()','close','Cancel'));
+ const t=g('ed-t');t.value=m.raw||'';window.__edm=m;setTimeout(()=>t.focus(),50);
+};
+window.edSave=async function(){
+ const m=window.__edm,v=g('ed-t').value.trim();if(!m||!v)return;if(v===m.raw)return closeSheet();
+ const uid=state.activeContactId,cid=cidOf(uid);closeSheet();
+ try{const s=await seal(uid,JSON.stringify(Object.assign({},m.pl0,{x:v})));
+  await TO(db.doc('chats/'+cid+'/msgs/'+m.dbId).update({iv:s.iv,ct:s.ct,ed:Date.now()}),15000);
+  const c=inbox.find(x=>x.id===cid);if(c&&c.t===m.ts&&c.lf===me)db.doc('chats/'+cid).update({l:s}).catch(()=>{});
+  T('Message edited');
+ }catch(e){T(sendErr(e))}
+};
+window.pinSelected=function(){
+ const m=swCur();closeReactionPicker();const c=chatDoc();if(!m||!m.dbId||!c)return;
+ const old=c.pin||'',nv=old===m.dbId?'':m.dbId;c.pin=nv;pinBar();
+ db.doc('chats/'+c.id).update({pin:nv}).then(()=>T(nv?'Message pinned':'Unpinned')).catch(e=>{c.pin=old;pinBar();T(sendErr(e))});
+};
+function pinBar(){
+ const box=g('chat-messages');if(!box)return;let b=g('pin-bar');const c=chatDoc(),id=c&&c.pin;
+ if(!id||state.currentScreen!=='chat'){if(b)b.remove();return}
+ const m=(state.messages[state.activeContactId]||[]).find(x=>x.dbId===id),hide=m&&state.screenshotShield&&m.sender==='them';
+ if(!b){b=document.createElement('button');b.id='pin-bar';box.parentNode.insertBefore(b,box)}
+ b.className='mx-3 mt-1 px-3 py-1.5 rounded-xl glass flex items-center gap-2 text-left border-l-4 border-amber-400 shrink-0';
+ b.innerHTML='<span class="ms text-[16px] text-amber-300">push_pin</span><span class="min-w-0 flex-1"><span class="block text-[10px] font-bold text-amber-300">Pinned message</span><span class="block text-[11px] text-slate-300 truncate">'+(m&&!hide?(m.media?'Attachment':esc(m.raw||'')||'Message'):'Tap to view')+'</span></span>';
+ b.onclick=()=>{const el=m&&box.querySelector('[data-mid="'+m.id+'"]');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})};
+}
+const _rcm=renderChatMessages;
+renderChatMessages=function(){_rcm.apply(this,arguments);pinBar()};
+
+/* ===== 3. City rooms ===== */
+let RU='',RC='',RM=[],RL=null,lastS=0;
+const slug=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+const muted=()=>{try{return JSON.parse(ls.get('orbit_room_mute_'+me,'[]'))}catch(e){return[]}};
+const stopR=()=>{if(RL){try{RL()}catch(e){}RL=null}};
+const head=(t,fn)=>'<div class="safe-top px-3 pb-2 pt-2 flex items-center gap-2 shrink-0 border-b border-white/5"><button onclick="'+fn+'" aria-label="Back" class="w-9 h-9 rounded-full glass flex items-center justify-center text-slate-200"><span class="ms text-[20px]">arrow_back</span></button><h2 class="text-base font-extrabold text-white truncate">'+t+'</h2></div>';
+const ov=()=>{let o=g('rooms');if(!o){o=document.createElement('div');o.id='rooms';o.className='hidden absolute inset-0 z-[70] flex flex-col bg-orbit-bg';g('app-shell').appendChild(o)}return o};
+window.roomsOpen=async function(){ov().classList.remove('hidden');if(!people)await loadPeople();rPick()};
+window.rClose=()=>{stopR();ov().classList.add('hidden')};
+window.rPick=function(){
+ stopR();const mc=(P[me].city||'').trim(),cnt={};
+ (people||[]).filter(p=>p.disc&&p.city).forEach(p=>{const k=p.city.trim();cnt[k]=(cnt[k]||0)+1});
+ const row=(k,sub)=>'<button data-c="'+esc(k)+'" onclick="rJoin(this.dataset.c)" class="w-full glass rounded-2xl p-3 flex items-center gap-3 text-left"><span class="ms text-cyan-300">location_city</span><span class="flex-1 min-w-0"><b class="text-sm text-white">'+esc(k)+'</b><span class="block text-[10px] text-slate-400">'+sub+'</span></span><span class="ms text-slate-400">chevron_right</span></button>';
+ ov().innerHTML=head('City rooms','rClose()')+'<div class="flex-1 overflow-y-auto px-4 pb-4 space-y-2 no-scrollbar"><p class="text-[11px] text-slate-400 pb-1">Public chat rooms, one per city. Everyone in the app can read them, so keep private things in encrypted chats.</p>'+(slug(mc).length>1?row(mc,'Your city'):'')+Object.entries(cnt).sort((a,b)=>b[1]-a[1]).filter(([k])=>slug(k)!==slug(mc)).slice(0,12).map(([k,n])=>row(k,n+' people')).join('')+'<div class="flex gap-2 pt-2"><input id="r-new" maxlength="40" placeholder="Join another city" class="flex-1 bg-orbit-surface border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"/><button onclick="rJoin(g_(\'r-new\').value)" class="px-4 rounded-xl bg-cyan-500/25 text-cyan-100 text-xs font-bold">Join</button></div></div>';
+};
+window.g_=g;
+window.rJoin=function(c){
+ const id=slug(c);if(id.length<2)return T('Enter a valid city name');
+ RC=String(c).trim();RU=id;RM=[];
+ ov().innerHTML=head(esc(RC)+' room','rPick()')+'<div id="r-msgs" class="flex-1 overflow-y-auto px-3 py-2 no-scrollbar"></div><div class="px-2.5 pt-1.5 pb-2 border-t border-white/5 flex items-end gap-2 safe-bottom"><input id="r-in" maxlength="500" placeholder="Message the room" autocomplete="off" class="flex-1 glass-strong rounded-3xl px-4 py-2.5 text-[14px] text-white placeholder-slate-400 focus:outline-none border border-white/15"/><button onclick="rSend()" aria-label="Send" class="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shrink-0"><span class="ms text-[22px]">send</span></button></div>';
+ g('r-in').onkeydown=e=>{if(e.key==='Enter')rSend()};
+ g('r-msgs').onclick=rTap;
+ stopR();RL=db.collection('rooms/'+RU+'/msgs').orderBy('t','desc').limit(100).onSnapshot(s=>{RM=s.docs.map(d=>({id:d.id,...d.data()})).reverse();rDraw()},e=>T(sendErr(e)));
+};
+function rDraw(){
+ const b=g('r-msgs');if(!b)return;const mu=muted(),bl=P[me].bl||[],near=!b.children.length||b.scrollHeight-b.scrollTop-b.clientHeight<160;
+ b.innerHTML='<div class="text-center text-[10px] text-slate-500 py-2">Public room. Be kind. Tap a message to report or mute.</div>'+RM.filter(m=>!mu.includes(m.f)&&!bl.includes(m.f)).map(m=>{const me_=m.f===me;return '<div data-i="'+esc(m.id)+'" class="r-m flex flex-col '+(me_?'items-end':'items-start')+' mt-2"><span class="text-[10px] text-slate-400 px-1">'+(me_?'You':esc(m.n||m.f))+' • '+clk(m.t)+'</span><div class="max-w-[82%] px-3 py-2 rounded-2xl text-[13px] text-white '+(me_?'bg-gradient-to-br from-emerald-600/70 to-cyan-600/70':'bg-white/[0.08] border border-white/10')+'" style="user-select:text;word-break:break-word">'+esc(m.x)+'</div></div>'}).join('');
+ if(near)b.scrollTop=b.scrollHeight;
+}
+function rTap(e){
+ const r=e.target.closest('.r-m');if(!r)return;const m=RM.find(z=>z.id===r.dataset.i);if(!m)return;const a=e.target.dataset&&e.target.dataset.a;
+ if(a){
+  if(a==='del')db.doc('rooms/'+RU+'/msgs/'+m.id).delete().catch(x=>T(sendErr(x)));
+  if(a==='rep')db.doc('reports/'+RU+'_'+m.id+'_'+me).set({by:me,room:RU,mid:m.id,u:m.f,x:String(m.x).slice(0,200),t:Date.now()}).then(()=>T('Reported. Thank you')).catch(()=>T('Already reported'));
+  if(a==='mute'){const l=muted();l.push(m.f);ls.set('orbit_room_mute_'+me,JSON.stringify(l));rDraw();T('User muted in rooms')}
+  return;
+ }
+ const x=r.querySelector('.r-act');document.querySelectorAll('.r-act').forEach(n=>n.remove());if(x)return;
+ const bt=(a,t,c)=>'<button data-a="'+a+'" class="px-2.5 py-1 rounded-full '+c+' text-[10px] font-bold">'+t+'</button>';
+ r.insertAdjacentHTML('beforeend','<div class="r-act flex gap-2 mt-1">'+(m.f===me||me==='khizar1'?bt('del','Delete','bg-rose-500/20 text-rose-300'):'')+(m.f!==me?bt('rep','Report','bg-amber-500/20 text-amber-200')+bt('mute','Mute user','bg-white/10 text-slate-200'):'')+'</div>');
+}
+window.rSend=async function(){
+ const i=g('r-in'),v=i&&i.value.trim();if(!v)return;if(Date.now()-lastS<1500)return T('Slow down a little');lastS=Date.now();i.value='';
+ try{await TO(db.collection('rooms/'+RU+'/msgs').add({f:me,n:String(P[me].name||me).slice(0,40),t:Date.now(),x:v.slice(0,500)}),15000)}catch(e){i.value=v;T(sendErr(e))}
+};
+const nm=g('nb-modes');
+if(nm){const b=document.createElement('button');b.className='nb-m';b.innerHTML='<span class="ms text-[12px] align-middle mr-1">forum</span>City rooms';b.onclick=()=>roomsOpen();nm.appendChild(b)}
+const _lo=logout;
+logout=function(){stopR();const o=g('rooms');if(o)o.classList.add('hidden');return _lo.apply(this,arguments)};
+})();
+</script>
+<script id="orbit-fix-and-new-features">
+(function(){
+'use strict';
+const g=id=>document.getElementById(id);
+const T=m=>{try{showToast(m)}catch(e){}};
+const TO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))]);
+
+/* ===== FIX: jisko message karo wo foran apni inbox mein aaye ===== */
+window.touchChat=async function(cid,uid,t,s){
+  /* 1) pehle local inbox mein daalo taake foran nazar aaye */
+  try{
+    const pl=await unseal(uid,s);
+    const d=inbox.find(x=>x.id===cid);
+    if(d){Object.assign(d,{t,l:s,lf:me,lr:false,pl,o:uid})}
+    else inbox.push({id:cid,m:[me,uid],t,l:s,lf:me,lr:false,o:uid,pl});
+    inbox.sort((a,b)=>b.t-a.t);
+    rebuild();
+  }catch(e){}
+  /* 2) phir server par save karo (merge: purana pin/data overwrite nahi hoga) */
+  await TO(db.doc('chats/'+cid).set({m:[me,uid],t,l:s,lf:me,lr:false},{merge:true}),15000);
+};
+
+/* ===== FEATURE 1: Send Later ===== */
+const SK=()=>'orbit_sched_'+me;
+const sget=()=>{try{return JSON.parse(localStorage.getItem(SK())||'[]')}catch(e){return[]}};
+const sset=a=>{try{localStorage.setItem(SK(),JSON.stringify(a))}catch(e){}};
+const fmt=t=>new Date(t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const btnCls='w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl glass text-left text-sm font-semibold text-white active:scale-[0.99]';
+function openSendLater(){
+  const u=state.activeContactId;if(!me||!u)return;
+  const txt=(g('chat-input')||{}).value||'';
+  const p=P[u]||{name:u};
+  const pending=sget().filter(x=>x.u===u);
+  sheet('<h3 class="text-sm font-bold text-cyan-300">Send later to '+esc(p.name||u)+'</h3>'
+   +'<textarea id="sl-t" rows="3" maxlength="2000" placeholder="Message likho..." class="w-full bg-orbit-surface border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>'
+   +'<div class="space-y-1.5">'
+   +'<button class="'+btnCls+'" onclick="slPick(300000)"><span class="ms text-cyan-300">schedule</span>5 minute baad</button>'
+   +'<button class="'+btnCls+'" onclick="slPick(3600000)"><span class="ms text-cyan-300">schedule</span>1 ghante baad</button>'
+   +'<button class="'+btnCls+'" onclick="slPick(\'night\')"><span class="ms text-cyan-300">bedtime</span>Aaj raat 9 baje</button>'
+   +'<button class="'+btnCls+'" onclick="slPick(\'morning\')"><span class="ms text-cyan-300">wb_sunny</span>Kal subah 9 baje</button>'
+   +'<div class="flex gap-2"><input id="sl-d" type="datetime-local" class="flex-1 bg-orbit-surface border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"/><button onclick="slPick(\'custom\')" class="px-4 rounded-xl bg-cyan-500/25 text-cyan-100 text-xs font-bold">Set</button></div></div>'
+   +(pending.length?'<p class="text-[10px] text-slate-400 pt-1">Pending ('+pending.length+')</p><div class="space-y-1 max-h-32 overflow-y-auto no-scrollbar">'+pending.map(x=>'<div class="flex items-center gap-2 glass rounded-xl px-3 py-1.5"><span class="flex-1 min-w-0 text-[11px] text-slate-200 truncate">'+esc(x.x)+'<span class="block text-[9px] text-slate-400">'+fmt(x.at)+'</span></span><button onclick="slDel('+x.id+')" class="ms text-rose-300 text-[18px]">delete</button></div>').join('')+'</div>':'')
+   +'<p class="text-[10px] text-slate-500">Note: message tab ya app khula hone par hi bhejta hai (encrypted chat ki wajah se).</p>'
+   +sbtn('closeSheet()','close','Close'));
+  setTimeout(()=>{const t=g('sl-t');if(t)t.value=txt},30);
+}
+window.slPick=function(w){
+  const t=g('sl-t'),v=t&&t.value.trim();if(!v)return T('Pehle message likho');
+  let at=0,n=new Date();
+  if(typeof w==='number')at=Date.now()+w;
+  else if(w==='night'){n.setHours(21,0,0,0);if(n<=Date.now())n.setDate(n.getDate()+1);at=+n}
+  else if(w==='morning'){n.setDate(n.getDate()+1);n.setHours(9,0,0,0);at=+n}
+  else{const d=g('sl-d').value;at=d?+new Date(d):0;if(!at||at<=Date.now())return T('Future ka waqt chunein')}
+  const l=sget();l.push({id:Date.now(),u:state.activeContactId,x:v,at});sset(l);
+  const i=g('chat-input');if(i&&i.value.trim()===v){i.value='';try{onComposerInput()}catch(e){}}
+  closeSheet();T('Scheduled: '+fmt(at));
+};
+window.slDel=function(id){sset(sget().filter(x=>x.id!==id));closeSheet();openSendLater();T('Cancelled')};
+let busy=0;
+setInterval(async()=>{
+  if(!me||!P[me]||busy)return;const now=Date.now(),l=sget(),due=l.filter(x=>x.at<=now);if(!due.length)return;
+  busy=1;sset(l.filter(x=>x.at>now));
+  for(const x of due){
+    try{
+      const pp=await prof(x.u,true);
+      if((pp.bl||[]).includes(me)||(P[me].bl||[]).includes(x.u))continue;
+      await netSendTo(x.u,{k:'t',x:x.x},0);T('Scheduled message bhej diya: '+(pp.name||x.u));
+    }catch(e){const c=sget();x.at=Date.now()+30000;c.push(x);sset(c)}
+  }
+  busy=0;
+},5000);
+
+/* ===== FEATURE 2: Smart Quick Replies ===== */
+function suggest(t){
+  const s=String(t||'').toLowerCase().trim();if(!s)return[];
+  if(/assalam|salam|hello|^hi\b|^hey\b|hii+/.test(s))return['Walaikum Assalam 👋','Hello! Kaise ho?','Hi 😊'];
+  if(/thank|shukr|thanks|jazak/.test(s))return['Welcome 😊','Koi baat nahi 🤝','Anytime ❤️'];
+  if(/kab|when|time|kitne baje/.test(s))return['Abhi batata hoon','Shaam tak','Kal baat karte hain'];
+  if(/\?|kya|kia|kaise|kahan|kyun|kon |who|what|why|how/.test(s))return['Haan 👍','Nahi yaar','Soch ke batata hoon'];
+  if(/sorry|maaf/.test(s))return['Koi baat nahi','Its okay 🤝'];
+  if(/😂|🤣|haha|lol/.test(s))return['😂😂','Pagal 😄','Haha sahi hai'];
+  return['Okay 👍','Theek hai','Acha 😊','Phir baat karte hain'];
+}
+function qrBar(){
+  const inp=g('chat-input');if(!inp)return;const comp=inp.closest('.border-t');if(!comp)return;
+  let b=g('qr-bar');
+  if(!b){b=document.createElement('div');b.id='qr-bar';b.className='px-3 pt-1.5 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0 bg-orbit-bg';comp.parentNode.insertBefore(b,comp)}
+  const m=(state.messages[state.activeContactId]||[]).filter(x=>x.type!=='sys');
+  const last=m[m.length-1],ok=state.currentScreen==='chat'&&last&&last.sender==='them'&&!last.media&&!last.burn&&!state.screenshotShield&&last.raw;
+  const l=ok?suggest(last.raw):[];
+  b.style.display=l.length?'flex':'none';
+  b.innerHTML=l.map(t=>'<button data-t="'+esc(t)+'" class="px-3 py-1.5 rounded-full glass text-[12px] font-semibold text-cyan-100 whitespace-nowrap border border-cyan-400/25 active:scale-95">'+esc(t)+'</button>').join('');
+  b.onclick=e=>{const t=e.target.closest('button');if(!t)return;sendMessage(t.dataset.t);b.style.display='none'};
+}
+const _rcm=renderChatMessages;
+renderChatMessages=function(){_rcm.apply(this,arguments);try{qrBar()}catch(e){}};
+
+/* ===== FEATURE 3: Chat Insights ===== */
+function openInsights(){
+  const u=state.activeContactId;if(!u)return;
+  const l=(state.messages[u]||[]).filter(m=>m.type!=='sys');
+  if(!l.length)return T('Abhi is chat mein messages nahi hain');
+  const mine=l.filter(m=>m.sender==='me').length,th=l.length-mine,media=l.filter(m=>m.media).length,burn=l.filter(m=>m.burn).length;
+  const hrs={};l.forEach(m=>{const h=new Date(m.ts).getHours();hrs[h]=(hrs[h]||0)+1});
+  const top=Object.entries(hrs).sort((a,b)=>b[1]-a[1])[0];
+  const days=new Set(l.map(m=>new Date(m.ts).toDateString())).size;
+  const words=l.reduce((a,m)=>a+(m.raw?m.raw.trim().split(/\s+/).length:0),0);
+  const pct=Math.round(mine/l.length*100);
+  const stat=(i,k,v)=>'<div class="glass rounded-2xl p-3 flex items-center gap-3"><span class="ms text-cyan-300">'+i+'</span><span class="flex-1 text-xs text-slate-300">'+k+'</span><b class="text-sm text-white">'+v+'</b></div>';
+  const h12=h=>(h%12||12)+(h<12?' AM':' PM');
+  sheet('<h3 class="text-sm font-bold text-cyan-300">Chat Insights · '+esc((P[u]||{}).name||u)+'</h3>'
+   +'<div class="h-3 rounded-full overflow-hidden bg-white/10 flex"><div style="width:'+pct+'%" class="bg-gradient-to-r from-emerald-400 to-cyan-400"></div></div>'
+   +'<p class="text-[10px] text-slate-400 -mt-1">Aap '+pct+'% · Wo '+(100-pct)+'% (aakhri '+l.length+' messages)</p>'
+   +'<div class="space-y-1.5">'+stat('chat','Aapke / Unke messages',mine+' / '+th)+stat('schedule','Sab se active waqt',top?h12(+top[0]):'-')+stat('calendar_month','Active din',days)+stat('text_fields','Total alfaaz',words)+stat('attach_file','Media / Burn messages',media+' / '+burn)+'</div>'
+   +sbtn('closeSheet()','close','Close'));
+}
+window.openInsights=openInsights;window.openSendLater=openSendLater;
+
+/* ===== buttons strip mein add karo ===== */
+const strip=g('burn-toggle-btn')&&g('burn-toggle-btn').parentNode;
+if(strip&&!g('sl-btn')){
+  const mk=(id,ic,txt,col,fn)=>{const b=document.createElement('button');b.id=id;b.onclick=fn;b.className='px-2.5 py-1 rounded-full text-[10px] font-semibold glass text-slate-300 whitespace-nowrap flex items-center gap-1 active:scale-95';b.innerHTML='<span class="ms '+col+'">'+ic+'</span> '+txt;strip.appendChild(b)};
+  mk('sl-btn','schedule_send','Send Later','text-sky-300',openSendLater);
+  mk('ins-btn','insights','Insights','text-emerald-300',openInsights);
+}
+})();
+</script>
+
+<script id="orbit-rooms-entry">
+(function(){
+'use strict';
+const g=id=>document.getElementById(id);
+function ensure(){
+  const l=g('chats-list');if(!l||!l.parentNode)return;
+  let b=g('rooms-entry');
+  if(!b){
+    b=document.createElement('button');b.id='rooms-entry';
+    b.className='mx-4 mb-1.5 px-3 py-2.5 rounded-2xl glass flex items-center gap-3 text-left shrink-0 border border-cyan-400/25 active:scale-[0.99]';
+    b.innerHTML='<span class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-500/30 to-cyan-500/30 border border-cyan-400/30 flex items-center justify-center"><span class="ms text-[20px] text-cyan-300">forum</span></span><span class="flex-1 min-w-0"><b class="block text-[13px] text-white">City Rooms</b><span class="block text-[10px] text-slate-400">Apne shehar ke logon se public chat karein</span></span><span class="ms text-slate-400">chevron_right</span>';
+    b.onclick=()=>{if(window.roomsOpen)window.roomsOpen();else if(window.showToast)showToast('City rooms load nahi hue')};
+    l.parentNode.insertBefore(b,l);
+  }
+  b.style.display=(window.me||(typeof me!=='undefined'&&me))?'flex':'none';
+}
+const _rcl=renderChatsList;
+renderChatsList=function(){const r=_rcl.apply(this,arguments);try{ensure()}catch(e){}return r};
+try{ensure()}catch(e){}
 })();
 </script>
 </body>
